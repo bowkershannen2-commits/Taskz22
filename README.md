@@ -6,6 +6,7 @@ German-language static buyer guides prepared for GitHub Pages.
 - Technology and tools buying guides
 - NFL fan merchandise buying advice, highlighting the Philadelphia Eagles and Kansas City Chiefs
 - Vocational education, trade schools, apprenticeships and learning tools
+- Tennis and sports-surface guides, including natural red clay, artificial clay, hybrid systems and other sports flooring
 
 ## Launch gates
 - Replace placeholders in `impressum.html` with the actual operator's legally required details.
