@@ -16,6 +16,7 @@ const aliases={
  rice:riceTerms,
  reis:riceTerms,
  basmati:riceTerms,
+ basamti:riceTerms,
  basmatireis:riceTerms,
  jasminreis:riceTerms,
  "jasmine rice":riceTerms,
