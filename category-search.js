@@ -5,16 +5,16 @@ const box=document.createElement("section");
 box.className="category-search";
 box.setAttribute("aria-label","Suche in diesem Ratgeber");
 const label=document.createElement("label");
-label.textContent="In diesem Ratgeber suchen";
+const isEnglish=(document.documentElement.lang||"").toLowerCase().startsWith("en"); label.textContent=isEnglish?"Search this guide":"In diesem Ratgeber suchen";
 const input=document.createElement("input");
 input.type="search";
-input.placeholder="Begriff eingeben …";
+input.placeholder=isEnglish?"Enter a search term …":"Begriff eingeben …";
 input.autocomplete="off";
 input.setAttribute("aria-label","Suchbegriff in diesem Ratgeber");
 const status=document.createElement("p");
 status.className="category-search-status";
 status.setAttribute("aria-live","polite");
-status.textContent="Durchsuche nur diesen Ratgeber.";
+status.textContent=isEnglish?"Search within this guide only.":"Durchsuche nur diesen Ratgeber.";
 box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
@@ -192,7 +192,7 @@ const run=()=>{
   group.nodes.forEach(node=>{node.hidden=!show;});
   if(show)count++;
  });
- status.textContent=query?(count?count+" relevante Abschnitte":"Keine Treffer. Bitte anderen Begriff versuchen."):"Durchsuche diesen Ratgeber.";
+ if(query.length&&!count){groups.forEach(group=>group.nodes.forEach(node=>{node.hidden=false;}));status.textContent=isEnglish?"No exact match. All guide sections are shown. Try a broader term or synonym.":"Keine exakten Treffer. Alle Ratgeberabschnitte werden angezeigt. Versuche einen allgemeineren Begriff oder ein Synonym.";}else{status.textContent=query?(isEnglish?count+" matching sections":count+" relevante Abschnitte"):(isEnglish?"Search within this guide only.":"Durchsuche diesen Ratgeber.");}
 };
 input.addEventListener("input",run);
 const query=new URLSearchParams(window.location.search).get("q");
