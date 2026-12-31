@@ -17,7 +17,7 @@ const loadIndex=()=>{
   const sitemap=await fetch("/sitemap.xml",{cache:"no-cache"});
   if(!sitemap.ok)throw new Error("Sitemap konnte nicht geladen werden");
   const xml=new DOMParser().parseFromString(await sitemap.text(),"application/xml");
-  const urls=[...xml.querySelectorAll("loc")].map(node=>node.textContent.trim()).filter(url=>new URL(url,location.href).origin===location.origin);
+  const urls=Array.from(xml.getElementsByTagNameNS("*","loc")).map(node=>node.textContent.trim()).filter(url=>new URL(url,location.href).origin===location.origin);
   const pages=await Promise.all(urls.map(async url=>{
    try{
     const response=await fetch(url,{cache:"no-cache"});
