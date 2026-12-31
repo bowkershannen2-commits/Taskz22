@@ -88,12 +88,21 @@ jobs:
               await page.goto(BASE + '/', { waitUntil: 'networkidle' });
               const homeSearch = page.locator('#guide-search');
               assert.equal(await homeSearch.count(), 1, 'Homepage search missing');
+              const waitHomeSearch = async () => page.waitForFunction(() => {
+                const s = document.querySelector('.search-status');
+                return s && !/Suche läuft|Suchindex wird geladen/.test(s.textContent);
+              }, null, { timeout: 30000 });
               await homeSearch.fill('laptop');
-              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage search did not return results');
-              assert(await page.locator('.cards article:visible').count() > 0, 'Homepage search hid all results');
-              await homeSearch.fill('Yorkshire Terrier');
-              assert(/1 passender Treffer|Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Yorkshire Terrier search did not return results');
-              assert.equal(await page.locator('.cards article:visible a[href*="haustierbedarf.html"]').count(), 1, 'Homepage Yorkshire Terrier result did not identify pet guide');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage laptop search did not return results');
+              await homeSearch.fill('Dogge');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Dogge search did not return results');
+              assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Dogge result did not link to pet guide');
+              await homeSearch.fill('Winter Garten');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Winter Garten search did not return results');
+              assert(await page.locator('.site-search-results a[href*="haushalt-wohnen.html"]').count() > 0, 'Homepage Winter Garten result did not link to household guide');
 
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const petCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
