@@ -85,7 +85,16 @@ jobs:
                 await page.setViewportSize({ width: 1365, height: 900 });
               }
 
+              await page.goto(BASE + '/en/process/', { waitUntil: 'networkidle' });
+              assert((await page.locator('header nav a[href="../partner/"]').count()) === 1, 'English process page partnership link missing');
+              await page.locator('header nav a[href="../partner/"]').click();
+              await page.waitForURL(/\\/en\\/partner\\/?$/);
+              assert((await page.title()).includes('Partnerships & Sponsorship'), 'English partnership page title missing');
+              assert((await page.locator('main h1').innerText()).includes('Good decisions deserve relevant partners'), 'English partnership page content missing');
+              assert((await page.locator('a[href^="mailto:"]').count()) >= 1, 'English partnership enquiry route missing');
+
               await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+              assert((await page.locator('#search-title').innerText()).includes('Was möchtest du herausfinden'), 'German discovery search heading missing');
               const homeSearch = page.locator('#guide-search');
               assert.equal(await homeSearch.count(), 1, 'Homepage search missing');
               const waitHomeSearch = async () => page.waitForFunction(() => {
