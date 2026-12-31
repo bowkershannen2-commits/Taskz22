@@ -137,6 +137,14 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Rice buying question returned no results');
               assert(await page.locator('a[href*="guides/reis.html"]').count() > 0, 'Rice buying question did not link to the rice guide');
+              await homeSearch.fill('Which screwdriver do I need to remove a screw?');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Natural-language screwdriver question returned no results');
+              assert(await page.locator('.site-search-results a[href*="guides/tools.html"]').count() > 0, 'Screwdriver question did not link to the tools guide');
+              await homeSearch.fill('Basamti');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Search typo tolerance failed for Basmati');
+              assert(await page.locator('.site-search-results a[href*="guides/reis.html"]').count() > 0, 'Misspelled Basmati did not link to the rice guide');
               await page.goto(BASE + '/guides/reis.html', { waitUntil: 'networkidle' });
               const riceGuideSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
               await riceGuideSearch.fill('Wie koche ich Reis?');
