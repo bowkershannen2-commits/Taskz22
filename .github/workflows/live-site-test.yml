@@ -182,6 +182,21 @@ jobs:
               await page.goto(BASE + '/en/guides/rice.html', { waitUntil: 'networkidle' });
               assert((await page.locator('main.article h1').innerText()).includes('Rice:'), 'English rice guide did not load');
 
+              await page.goto(BASE + '/guides/haushalt-wohnen.html', { waitUntil: 'networkidle' });
+              const householdDE = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await householdDE.fill('Mixer');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Mixer und Küchenmaschinen' }).count(), 'German household guide Mixer search returned no mixer section');
+
+              await page.goto(BASE + '/en/guides/home-household.html', { waitUntil: 'networkidle' });
+              const householdEN = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await householdEN.fill('Mixer');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Mixers and food processors' }).count(), 'English household guide Mixer search returned no mixer section');
+              await householdEN.fill('Blender');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Mixers and food processors' }).count(), 'English household guide Blender search returned no mixer section');
+
               await page.goto(BASE + '/guides/nfl-fanartikel-eagles-chiefs.html', { waitUntil: 'networkidle' });
               const nflSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
               await nflSearch.fill('Anorak');
