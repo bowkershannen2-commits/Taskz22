@@ -122,7 +122,18 @@ const phraseAliases={
  "horse bit":["horse bit","horse bits","horsebit","horsebits","equine bit","equine bits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","snaffle bits","curb bit","curb bits","pelham","kimblewick","gag bit","kandare","kandarengebiss","wassertrense"],
  "horse bits":["horse bits","horse bit","horsebits","horsebit","equine bits","equine bit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","zaumzeug","snaffle bits","snaffle bit","curb bits","curb bit","pelham","kimblewick","gag bit","kandare","kandarengebiss","wassertrense"],
  "equine bit":["equine bit","equine bits","horse bit","horse bits","horsebit","horsebits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","snaffle","curb bit","pelham"],
- "equine bits":["equine bits","equine bit","horse bits","horse bit","horsebits","horsebit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","curb bits","pelham"]
+ "equine bits":["equine bits","equine bit","horse bits","horse bit","horsebits","horsebit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","curb bits","pelham"],
+ "cook rice":["rice","reis","cooking rice","rice cooking","how to cook rice","cooked rice","reis kochen","reis zubereiten","wie koche ich reis","wie bereite ich reis zu","zubereitung von reis","kochreis"],
+ "how to cook rice":["rice","reis","cooking rice","rice cooking","cook rice","cooked rice","reis kochen","reis zubereiten","wie koche ich reis","zubereitung von reis"],
+ "how do i cook rice":["rice","reis","cooking rice","rice cooking","cook rice","cooked rice","reis kochen","reis zubereiten","wie koche ich reis","zubereitung von reis"],
+ "cooking rice":["rice","reis","cook rice","how to cook rice","cooked rice","reis kochen","reis zubereiten","wie koche ich reis"],
+ "rice recipe":["rice","reis","rice recipes","recipe for rice","cooking rice","reis kochen","reis zubereiten"],
+ "rice recipes":["rice","reis","rice recipe","recipe for rice","cooking rice","reis kochen","reis zubereiten"],
+ "reis kochen":["reis","rice","cook rice","cooking rice","how to cook rice","wie koche ich reis","reis zubereiten"],
+ "wie koche ich reis":["reis","rice","cook rice","cooking rice","how to cook rice","reis kochen","reis zubereiten"],
+ "reis zubereiten":["reis","rice","cook rice","cooking rice","how to cook rice","reis kochen","wie koche ich reis"],
+ "buy rice":["rice","reis","buying rice","buy rice","rice buying guide","beim kauf","reis kaufen","reiskauf"],
+ "where can i buy rice":["rice","reis","buying rice","rice buying guide","reis kaufen","reiskauf","beim kauf"]
 };
 const queryGroups=value=>{const phrase=normalize(value);if(phraseAliases[phrase])return [phraseAliases[phrase]];return tokens(value).map(term=>aliases[term]||[term]);};
 const editDistance=(a,b)=>{
