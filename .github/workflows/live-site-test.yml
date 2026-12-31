@@ -202,6 +202,21 @@ jobs:
               await page.waitForLoadState('networkidle');
               assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Winter Garten');
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
+              const foodCard = page.locator('article').filter({ has: page.locator('a[href*="guides/reis.html"]') }).first();
+              const foodForm = foodCard.locator('form.category-card-search');
+              assert.equal(await foodForm.count(), 1, 'Food category search missing');
+              await foodForm.locator('input[type="search"]').fill('Where can I buy rice?');
+              await page.waitForFunction(() => {
+                const el = document.querySelector('a[href*="guides/reis.html"]')?.closest('article')?.querySelector('.category-card-search-status');
+                return el && !el.textContent.includes('Suche läuft');
+              }, null, { timeout: 20000 });
+              assert(/Treffer/i.test(await foodForm.locator('.category-card-search-status').innerText()), 'Food category natural-language rice search failed');
+              await foodForm.locator('input[type="search"]').fill('Basmati');
+              await page.waitForFunction(() => {
+                const el = document.querySelector('a[href*="guides/reis.html"]')?.closest('article')?.querySelector('.category-card-search-status');
+                return el && !el.textContent.includes('Suche läuft');
+              }, null, { timeout: 20000 });
+              assert(/Treffer/i.test(await foodForm.locator('.category-card-search-status').innerText()), 'Food category Basmati search failed');
 
               assert.equal(errors.length, 0, 'Browser errors: ' + errors.join(' | '));
               console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', yorkshireTerrierSearch: 'PASS', categoryDoggeAndWintergartenSearch: 'PASS', browserErrors: errors }, null, 2));
