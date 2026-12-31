@@ -181,7 +181,8 @@ const loadIndex=()=>{
     if(!main)return null;
     const title=(main.querySelector("h1")?.textContent||doc.title||url).trim();
     const body=normalize((doc.title||"")+" "+title+" "+main.textContent);
-    return {url,title,body};
+    const headings=normalize([...main.querySelectorAll("h1,h2,h3")].map(node=>node.textContent).join(" "));
+    return {url,title,body,headings};
    }catch{return null;}
   }));
   return pages.filter(Boolean);
@@ -203,8 +204,16 @@ const update=async()=>{
  try{
   const pages=await loadIndex();
   if(current!==sequence)return;
-  const ranked=pages.map(page=>({...page,score:query.reduce((score,terms)=>score+(terms.some(term=>hasMatch(page.body,term))?1:0),0)}))
-   .filter(page=>page.score===query.length)
+  const ranked=pages.map(page=>{
+   const complete=query.every(terms=>terms.some(term=>hasMatch(page.body,term)));
+   if(!complete)return {...page,score:0};
+   const score=query.reduce((total,terms)=>{
+    const inTitle=terms.some(term=>hasMatch(normalize(page.title),term));
+    const inHeading=terms.some(term=>hasMatch(page.headings,term));
+    return total+(inTitle?8:0)+(inHeading?4:0)+1;
+   },0);
+   return {...page,score};
+  }).filter(page=>page.score>0)
    .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"de"));
   status.textContent=ranked.length?ranked.length+" passende Treffer":"Keine passenden Treffer gefunden. Versuche einzelne Stichwörter oder eine andere Formulierung.";
   ranked.slice(0,20).forEach(page=>{
