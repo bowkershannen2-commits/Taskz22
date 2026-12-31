@@ -2,8 +2,22 @@
 const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const stopWords=new Set("a an the and or but for to of in on at by with from as is are was were be been being do does did can could would should will what which who whom where when why how i me my mine we us our you your yours he she it they them their this that these those please want need looking find get make help show tell about into onto over under after before up down out not no der die das den dem des ein eine einer eines einem einen und oder aber fuer fur mochte mochten konnen zum zur vom zu von im am auf bei mit als ist sind war waren sein haben hat ich mich mir mein meine wir uns unser du dich dir dein deine sie ihr ihre es was welche wer wen wo wann warum wie kann koennen moechte moechten brauche brauchen bitte suche suchst suchen finde finden zeig zeigen etwas alle jede jeder jeden".split(/\s+/));
 const tokens=value=>normalize(value).split(/\s+/).filter(term=>term&&!stopWords.has(term));
+const riceTerms=["rice","reis","rices","reiskorn","reiskoerner","reiskörner","basmati","basmatireis","jasmine rice","jasminreis","long grain rice","langkornreis","short grain rice","rundkornreis","brown rice","wholegrain rice","vollkornreis","naturreis","white rice","weisser reis","weißer reis","parboiled rice","parboiled reis","risotto rice","risottoreis","arborio","carnaroli","sushi rice","sushireis","rice pudding","milchreis","fried rice","gebratener reis","rice cooker","reiskocher","rice cooking","reis kochen","cooked rice","gekochter reis","rice storage","reis aufbewahren"];
 const aliases={
-
+ rice:riceTerms,
+ reis:riceTerms,
+ basmati:riceTerms,
+ basmatireis:riceTerms,
+ jasminreis:riceTerms,
+ "jasmine rice":riceTerms,
+ "brown rice":riceTerms,
+ vollkornreis:riceTerms,
+ "rice cooker":riceTerms,
+ reiskocher:riceTerms,
+ risotto:riceTerms,
+ risottoreis:riceTerms,
+ "sushi rice":riceTerms,
+ sushireis:riceTerms,
  horsebit:["horsebit","horsebits","horse bit","horse bits","equine bit","equine bits","bit for horse","bits for horses","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","snaffle bits","curb bit","curb bits","pelham","kimblewick","gag bit","double bridle","kandare","kandarengebiss","wassertrense","d-ring","eggbutt","loose ring","baucher"],
  horsebits:["horsebits","horsebit","horse bits","horse bit","equine bits","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","curb bits"],
  pferdegebiss:["pferdegebiss","pferdegebisse","gebiss","gebisse","horse bit","horse bits","horsebit","horsebits","equine bit","snaffle","trense","trensen","kandare","kandarengebiss"],
