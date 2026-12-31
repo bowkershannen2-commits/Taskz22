@@ -29,7 +29,7 @@ const hasMatch=(text,term)=>{
  if(!needle)return false;
  if(text.includes(needle))return true;
  if(needle.includes(" ")||needle.length<5)return false;
- return text.split(/\\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
+ return text.split(/\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
 };
 const cache=new Map();
 const loadGuide=url=>{
