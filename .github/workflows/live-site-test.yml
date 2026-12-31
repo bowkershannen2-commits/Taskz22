@@ -127,6 +127,10 @@ jobs:
               await page.waitForLoadState('networkidle');
               assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Yorkshire Terrier');
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Yorkshire Terrier' }).count(), 'Yorkshire Terrier guide search result missing');
+              const guideSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await guideSearch.fill('Horse Bits');
+              assert(/Treffer|Abschnitte/i.test(await page.locator('.category-search-status').innerText()), 'Guide Horse Bits search did not return results');
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Pferdegebisse' }).count(), 'Horse Bits guide section was not shown');
 
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const dogCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
