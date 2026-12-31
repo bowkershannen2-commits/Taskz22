@@ -36,4 +36,6 @@
   <url><loc>https://taskz22.de/partner/index.html</loc></url>
   <url><loc>https://taskz22.de/partnerstatus.html</loc></url>
   <url><loc>https://taskz22.de/shopping/index.html</loc></url>
+  <url><loc>https://taskz22.de/prozess/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
+  <url><loc>https://taskz22.de/en/process/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
 </urlset>
