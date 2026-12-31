@@ -197,6 +197,23 @@ jobs:
               await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Mixers and food processors' }).count(), 'English household guide Blender search returned no mixer section');
 
+              await page.goto(BASE + '/guides/reisen-buchungen.html', { waitUntil: 'networkidle' });
+              const travelDE = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await travelDE.fill('Bavaria');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Bayern und Bavaria' }).count(), 'German travel guide Bavaria search returned no section');
+              await travelDE.fill('Bayern');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Bayern und Bavaria' }).count(), 'German travel guide Bayern search returned no section');
+              await page.goto(BASE + '/en/guides/travel-bookings.html', { waitUntil: 'networkidle' });
+              const travelEN = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await travelEN.fill('Bavaria');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Bavaria: destinations' }).count(), 'English travel guide Bavaria search returned no section');
+              await travelEN.fill('Bayern');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Bavaria: destinations' }).count(), 'English travel guide Bayern search returned no section');
+
               await page.goto(BASE + '/guides/nfl-fanartikel-eagles-chiefs.html', { waitUntil: 'networkidle' });
               const nflSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
               await nflSearch.fill('Anorak');
