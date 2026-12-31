@@ -1,6 +1,18 @@
 (()=>{"use strict";
 const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);\nconst aliases={nagel:["nagel","nagel","nails","nail","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws","claw"],nails:["nails","nail","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],nail:["nail","nails","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],fastener:["fastener","fasteners","befestigung","befestigungsmittel","nagel","nagel","nail","nails"]};
+const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
+const aliases={
+ nagel:["nagel","naegel","nails","nail","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws","claw"],
+ nails:["nails","nail","nagel","naegel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],
+ nail:["nail","nails","nagel","naegel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],
+ fastener:["fastener","fasteners","befestigung","befestigungsmittel","nagel","naegel","nail","nails"],
+ kohle:["kohle","coal","charcoal","zeichenkohle","holzkohle","grillkohle","drawing charcoal","charcoal stick"],
+ charcoal:["charcoal","kohle","coal","zeichenkohle","holzkohle","drawing charcoal","charcoal stick"],
+ coal:["coal","kohle","charcoal","holzkohle"],
+ stift:["stift","stifte","pencil","pencils","bleistift","bleistifte","graphitstift","schreibstift","pen","pens","kugelschreiber","filzstift","marker"],
+ pencil:["pencil","pencils","stift","stifte","bleistift","bleistifte","graphite pencil","graphitstift","drawing pencil"],
+ bleistift:["bleistift","bleistifte","pencil","pencils","stift","stifte","graphitstift","drawing pencil"]
+};
 const queryGroups=value=>tokens(value).map(term=>aliases[term]||[term]);
 const cache=new Map();
 const loadGuide=url=>{
