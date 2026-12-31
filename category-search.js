@@ -19,7 +19,8 @@ box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
 const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const tokens=s=>norm(s).split(/\s+/).filter(Boolean);
+const tokens=s=>norm(s).split(/\s+/).filter(Boolean);\nconst aliases={nagel:["nagel","nagel","nails","nail","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws","claw"],nails:["nails","nail","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],nail:["nail","nails","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],fastener:["fastener","fasteners","befestigung","befestigungsmittel","nagel","nagel","nail","nails"]};
+const queryGroups=value=>tokens(value).map(term=>aliases[term]||[term]);
 const groups=[];
 let current=null;
 [...main.children].forEach(node=>{
@@ -34,10 +35,10 @@ let current=null;
 });
 groups.forEach(group=>group.text=norm(group.nodes.map(node=>node.innerText||node.textContent||"").join(" ")));
 const run=()=>{
- const query=tokens(input.value);
+ const query=queryGroups(input.value);
  let count=0;
  groups.forEach(group=>{
-  const show=!query.length||query.every(term=>group.text.includes(term));
+  const show=!query.length||query.every(terms=>terms.some(term=>group.text.includes(norm(term))));
   group.nodes.forEach(node=>{node.hidden=!show;});
   if(show)count++;
  });
