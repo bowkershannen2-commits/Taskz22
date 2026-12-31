@@ -91,6 +91,25 @@ jobs:
               await homeSearch.fill('laptop');
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage search did not return results');
               assert(await page.locator('.cards article:visible').count() > 0, 'Homepage search hid all results');
+              await homeSearch.fill('Yorkshire Terrier');
+              assert(/1 passender Treffer|Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Yorkshire Terrier search did not return results');
+              assert.equal(await page.locator('.cards article:visible a[href*="haustierbedarf.html"]').count(), 1, 'Homepage Yorkshire Terrier result did not identify pet guide');
+
+              await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
+              const petCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
+              const petForm = petCard.locator('form.category-card-search');
+              assert.equal(await petForm.count(), 1, 'Pet category search missing');
+              await petForm.locator('input[type="search"]').fill('Yorkshire Terrier');
+              await page.waitForFunction(() => {
+                const el = document.querySelector('a[href*="haustierbedarf.html"]')?.closest('article')?.querySelector('.category-card-search-status');
+                return el && !el.textContent.includes('Suche läuft');
+              }, null, { timeout: 20000 });
+              assert(/Treffer/i.test(await petForm.locator('.category-card-search-status').innerText()), 'Pet category Yorkshire Terrier live search failed');
+              await petForm.locator('input[type="search"]').press('Enter');
+              await page.waitForURL(/haustierbedarf\.html\?q=/);
+              await page.waitForLoadState('networkidle');
+              assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Yorkshire Terrier');
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Yorkshire Terrier' }).count(), 'Yorkshire Terrier guide search result missing');
 
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const card = page.locator('article').filter({ has: page.locator('a[href*="haushalt-wohnen.html"]') }).first();
@@ -109,7 +128,7 @@ jobs:
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
 
               assert.equal(errors.length, 0, 'Browser errors: ' + errors.join(' | '));
-              console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', categoryLiveSearchAndNavigation: 'PASS', browserErrors: errors }, null, 2));
+              console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', yorkshireTerrierSearch: 'PASS', categoryLiveSearchAndNavigation: 'PASS', browserErrors: errors }, null, 2));
               await request.dispose();
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exit(1); });
