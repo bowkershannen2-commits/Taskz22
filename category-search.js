@@ -18,7 +18,7 @@ status.textContent="Durchsuche nur diesen Ratgeber.";
 box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
-const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").trim();
+const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[\s-]+/g,"").trim();
 const groups=[];
 let current=null;
 [...main.children].forEach(node=>{
