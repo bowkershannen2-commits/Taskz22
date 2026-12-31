@@ -121,6 +121,16 @@ jobs:
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Yorkshire Terrier' }).count(), 'Yorkshire Terrier guide search result missing');
 
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
+              const dogCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
+              const dogForm = dogCard.locator('form.category-card-search');
+              await dogForm.locator('input[type="search"]').fill('Dogge');
+              await page.waitForFunction(() => {
+                const el = document.querySelector('a[href*="haustierbedarf.html"]')?.closest('article')?.querySelector('.category-card-search-status');
+                return el && !el.textContent.includes('Suche läuft');
+              }, null, { timeout: 20000 });
+              assert(/Treffer/i.test(await dogForm.locator('.category-card-search-status').innerText()), 'Dogge category live search failed');
+
+              await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const card = page.locator('article').filter({ has: page.locator('a[href*="haushalt-wohnen.html"]') }).first();
               const form = card.locator('form.category-card-search');
               assert.equal(await form.count(), 1, 'Household category search missing');
@@ -137,7 +147,7 @@ jobs:
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
 
               assert.equal(errors.length, 0, 'Browser errors: ' + errors.join(' | '));
-              console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', yorkshireTerrierSearch: 'PASS', categoryLiveSearchAndNavigation: 'PASS', browserErrors: errors }, null, 2));
+              console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', yorkshireTerrierSearch: 'PASS', categoryDoggeAndWintergartenSearch: 'PASS', browserErrors: errors }, null, 2));
               await request.dispose();
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exit(1); });
