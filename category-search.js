@@ -1,8 +1,6 @@
 (()=>{"use strict";
 const main=document.querySelector("main.article");
 if(!main)return;
-const headings=[...main.querySelectorAll("h2")];
-if(!headings.length)return;
 const box=document.createElement("section");
 box.className="category-search";
 box.setAttribute("aria-label","Suche in diesem Ratgeber");
@@ -21,17 +19,30 @@ box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
 const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").trim();
-const groups=headings.map(h=>{
- const nodes=[h];let n=h.nextElementSibling;
- while(n&&n.tagName!=="H2"&&n.tagName!=="FOOTER"){nodes.push(n);n=n.nextElementSibling;}
- return{nodes,text:norm(nodes.map(x=>x.innerText||x.textContent||"").join(" "))};
+const groups=[];
+let current=null;
+[...main.children].forEach(node=>{
+ if(node===box||node===h1||node.tagName==="SCRIPT")return;
+ if(node.tagName==="H2"){
+  current={nodes:[node],text:""};
+  groups.push(current);
+ }else{
+  if(!current){current={nodes:[],text:""};groups.push(current);}
+  current.nodes.push(node);
+ }
 });
+groups.forEach(group=>group.text=norm(group.nodes.map(node=>node.innerText||node.textContent||"").join(" ")));
 const run=()=>{
- const q=norm(input.value);let count=0;
- groups.forEach(g=>{const show=!q||g.text.includes(q);g.nodes.forEach(n=>n.hidden=!show);if(show)count++;});
- status.textContent=q?(count?count+" passende Abschnitte":"Keine Treffer. Bitte anderen Begriff versuchen."):"Durchsuche nur diesen Ratgeber.";
+ const query=norm(input.value);
+ let count=0;
+ groups.forEach(group=>{
+  const show=!query||group.text.includes(query);
+  group.nodes.forEach(node=>{node.hidden=!show;});
+  if(show)count++;
+ });
+ status.textContent=query?(count?count+" passende Abschnitte":"Keine Treffer. Bitte anderen Begriff versuchen."):"Durchsuche nur diesen Ratgeber.";
 };
 input.addEventListener("input",run);
-const q=new URLSearchParams(location.search).get("q");
-if(q){input.value=q;run();}
+const query=new URLSearchParams(window.location.search).get("q");
+if(query){input.value=query;run();}
 })();
