@@ -292,3 +292,18 @@
 .partner-highlight li{margin:.4rem 0}
 .partner-highlight .partner-note{color:var(--muted);font-size:.9rem}
 @media(max-width:680px){.pet-supplier-feature{grid-template-columns:1fr}.pet-supplier-visual{order:-1}.pet-supplier-visual img{max-height:110px}.pet-supplier-grid{grid-template-columns:1fr}}
+
+
+/* Clean, consistent bilingual home page */
+.home-hero{max-width:780px;padding:74px 0 42px}
+.home-hero h1{max-width:760px}
+.home-topic-cards{margin-top:22px}
+.home-topic-cards article{min-height:220px}
+.home-all-topics{margin:22px 0 54px}
+.button-secondary{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.button-secondary:hover{background:var(--soft)}
+.home-partner-cta{max-width:900px;margin:0 auto 54px;padding:24px 28px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.home-partner-cta h2{margin:5px 0 8px;font-size:clamp(1.35rem,3vw,1.9rem)}
+.home-partner-cta p:not(.eyebrow){color:var(--muted);max-width:720px}
+.home-partner-cta>a{font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:740px){.home-hero{padding:48px 0 30px}.home-partner-cta{margin:0 12px 38px;padding:20px}}
