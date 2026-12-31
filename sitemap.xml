@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  <url><loc>https://taskz22.de/affiliate-disclosure.html</loc></url>
   <url><loc>https://taskz22.de/datenschutz.html</loc></url>
-  <url><loc>https://taskz22.de/en/affiliate-disclosure.html</loc></url>
   <url><loc>https://taskz22.de/en/guides/cordless-screwdriver.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/cordless-screwdriver.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/cordless-screwdriver.html"/></url>
   <url><loc>https://taskz22.de/en/guides/drill-driver-vs-impact-driver.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/akku-bohrschrauber-oder-schlagschrauber.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/drill-driver-vs-impact-driver.html"/></url>
   <url><loc>https://taskz22.de/en/guides/drugstore-products.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/drogerie.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/drugstore-products.html"/></url>
@@ -34,12 +32,9 @@
   <url><loc>https://taskz22.de/impressum.html</loc></url>
   <url><loc>https://taskz22.de/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/"/></url>
   <url><loc>https://taskz22.de/partner/index.html</loc></url>
-  <url><loc>https://taskz22.de/partnerstatus.html</loc></url>
   <url><loc>https://taskz22.de/shopping/index.html</loc></url>
   <url><loc>https://taskz22.de/prozess/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
   <url><loc>https://taskz22.de/en/process/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
-  <url><loc>https://taskz22.de/en/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>
-  <url><loc>https://taskz22.de/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>
   <url><loc>https://taskz22.de/guides/reis.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/reis.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/rice.html"/></url>
   <url><loc>https://taskz22.de/en/guides/rice.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/reis.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/rice.html"/></url>
   <url><loc>https://taskz22.de/en/guides/home-household.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/haushalt-wohnen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/home-household.html"/></url>
