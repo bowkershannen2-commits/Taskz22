@@ -125,6 +125,17 @@ jobs:
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Winter Garten search did not return results');
               assert(await page.locator('.site-search-results a[href*="haushalt-wohnen.html"]').count() > 0, 'Homepage Winter Garten result did not link to household guide');
 
+              await homeSearch.fill('Rice');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Rice search did not return results');
+              assert(await page.locator('a[href*="guides/reis.html"]').count() > 0, 'Rice search did not link to the German rice guide');
+              await page.goto(BASE + '/guides/reis.html', { waitUntil: 'networkidle' });
+              await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').fill('Basmati');
+              await page.waitForFunction(() => document.querySelector('main.article')?.innerText.includes('Basmatireis'), null, { timeout: 10000 });
+              assert((await page.locator('main.article').innerText()).includes('Basmatireis'), 'German rice guide is missing Basmati content');
+              await page.goto(BASE + '/en/guides/rice.html', { waitUntil: 'networkidle' });
+              assert((await page.locator('main.article h1').innerText()).includes('Rice:'), 'English rice guide did not load');
+
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const petCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
               const petForm = petCard.locator('form.category-card-search');
