@@ -50,3 +50,5 @@
 .category-card-search{grid-template-columns:minmax(0,1fr);min-width:0}
 .category-card-search input{min-width:0}
 .category-card-search button{width:100%}
+
+.site-search-results{margin:12px 0 0;padding-left:22px;line-height:1.55}.site-search-results li{margin:6px 0}.site-search-results a{font-weight:650;text-decoration:underline;text-underline-offset:2px}
