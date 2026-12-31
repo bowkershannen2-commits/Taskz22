@@ -252,3 +252,21 @@
 .dogue-compare th{color:var(--ink);background:#f4f7f5;font-weight:800}
 .dogue-source-note{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:680px){.dogue-shopping{padding:17px}.dogue-product-grid{grid-template-columns:1fr}.dogue-product-card{grid-template-columns:112px minmax(0,1fr);gap:12px;padding:11px}.dogue-product-image{min-height:140px}.dogue-product-image img{max-height:165px}.dogue-compare{min-width:620px}}
+
+
+/* Multi-species pet guide: consistent editorial product cards. */
+.pet-species{margin:42px 0;padding:clamp(18px,3vw,28px);background:#fff;border:1px solid var(--line);border-radius:16px}
+.pet-species>h2{margin:0 0 10px;font-size:clamp(1.7rem,3.8vw,2.4rem)}
+.pet-species-intro,.pet-species-note{color:var(--muted);font-size:.94rem}
+.pet-species-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0}
+.pet-species-card{display:grid;grid-template-columns:minmax(120px,36%) minmax(0,1fr);gap:16px;min-width:0;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(23,33,43,.035)}
+.pet-species-card>img{display:block;width:100%;height:100%;min-height:180px;max-height:270px;object-fit:contain;align-self:start;background:#f7f8f6;border-radius:9px}
+.pet-species-card>div{min-width:0}
+.pet-species-label{margin:0 0 5px;color:var(--accent)!important;font-size:.68rem!important;font-weight:850;letter-spacing:.1em}
+.pet-species-card h3{margin:0 0 6px;font-size:1.08rem;line-height:1.3}
+.pet-species-price{margin:0 0 8px;color:var(--ink)!important;font-size:1.12rem;font-weight:850}
+.pet-species-card p{font-size:.88rem;line-height:1.5}
+.pet-species-card a{font-size:.88rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.pet-species-note{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.pet-species-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.pet-species{padding:16px}.pet-species-card{grid-template-columns:1fr}.pet-species-card>img{height:190px;min-height:0;max-height:220px}}
