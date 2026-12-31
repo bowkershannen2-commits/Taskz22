@@ -3,6 +3,20 @@ const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD"
 const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const aliases={
 
+ dog:["dog","dogs","puppy","puppies","canine","canines","hund","hunde","welpe","welpen","hundewelpe","haustierhund"],
+ hund:["hund","hunde","dog","dogs","puppy","puppies","welpe","welpen","canine","canines"],
+ cat:["cat","cats","kitten","kittens","feline","felines","katze","katzen","kätzchen","kaetzchen"],
+ katze:["katze","katzen","cat","cats","kitten","kittens","kätzchen","kaetzchen","feline","felines"],
+ bird:["bird","birds","avian","fowl","vogel","vögel","voegel","vögeln","voegeln","küken","kueken"],
+ vogel:["vogel","vögel","voegel","bird","birds","avian","fowl","küken","kueken"],
+ elephant:["elephant","elephants","elefant","elefanten","rüssel","ruessel","pachyderm"],
+ elefant:["elefant","elefanten","elephant","elephants","rüssel","ruessel","pachyderm"],
+ animal:["animal","animals","tier","tiere","wildlife","fauna","creature","creatures","haustier","haustiere"],
+ tier:["tier","tiere","animal","animals","wildlife","fauna","creature","creatures","haustier","haustiere"],
+ pet:["pet","pets","haustier","haustiere","companion animal","companion animals","hund","katze","vogel"],
+ haustier:["haustier","haustiere","pet","pets","companion animal","companion animals","hund","katze","vogel"]
+,
+
  kubel:["kubel","kuebel","kübel","bucket","buckets","pail","eimer","bottich","wanne","behalter","behälter","container","tub"],
  behalter:["behalter","behälter","behaelter","bucket","buckets","pail","eimer","kubel","kübel","bottich","wanne","container","tub"],
 
