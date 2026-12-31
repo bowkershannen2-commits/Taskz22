@@ -233,7 +233,7 @@ const update=async()=>{
    return {...page,score,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
    .sort((a,b)=>b.score-a.score||b.coverage-a.coverage||a.title.localeCompare(b.title,"de"));
-  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant results":ranked.length+" passende Ergebnisse"):(document.documentElement.lang==="en"?"No relevant results. Try a shorter phrase or a different keyword.":"Keine passenden Ergebnisse. Versuche einen kürzeren Suchbegriff oder ein anderes Stichwort.");
+  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant results":ranked.length+" passende Treffer"):(document.documentElement.lang==="en"?"No relevant results. Try a shorter phrase or a different keyword.":"Keine passenden Ergebnisse. Versuche einen kürzeren Suchbegriff oder ein anderes Stichwort.");
   ranked.slice(0,12).forEach((page,index)=>{
    const card=document.createElement("article");
    card.className="search-result-card";
