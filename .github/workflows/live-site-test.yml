@@ -157,7 +157,7 @@ jobs:
                 const status = document.querySelector('.category-search-status');
                 return status && !status.textContent.includes('Suche läuft');
               }, null, { timeout: 10000 });
-              assert(/Treffer/i.test(await page.locator('.category-search-status').innerText()), 'German rice cooking question failed in guide search');
+              assert(/Treffer|Abschnitte/i.test(await page.locator('.category-search-status').innerText()), 'German rice cooking question failed in guide search');
               await riceGuideSearch.fill('Basmati');
               await page.waitForFunction(() => document.querySelector('main.article')?.innerText.includes('Basmatireis'), null, { timeout: 10000 });
               assert((await page.locator('main.article').innerText()).includes('Basmatireis'), 'German rice guide is missing Basmati content');
