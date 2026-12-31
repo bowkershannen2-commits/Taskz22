@@ -103,6 +103,10 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Deutsche Dogge Nails search did not return results');
               assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Deutsche Dogge Nails result did not link to pet guide');
+              await homeSearch.fill('Horse Bits');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Horse Bits search did not return results');
+              assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Horse Bits result did not link to pet guide');
               await homeSearch.fill('Winter Garten');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Winter Garten search did not return results');
@@ -133,6 +137,12 @@ jobs:
                 return el && !el.textContent.includes('Suche läuft');
               }, null, { timeout: 20000 });
               assert(/Treffer/i.test(await dogForm.locator('.category-card-search-status').innerText()), 'Dogge category live search failed');
+              await dogForm.locator('input[type="search"]').fill('Horse Bits');
+              await page.waitForFunction(() => {
+                const el = document.querySelector('a[href*="haustierbedarf.html"]')?.closest('article')?.querySelector('.category-card-search-status');
+                return el && !el.textContent.includes('Suche läuft');
+              }, null, { timeout: 20000 });
+              assert(/Treffer/i.test(await dogForm.locator('.category-card-search-status').innerText()), 'Horse Bits category live search failed');
 
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const card = page.locator('article').filter({ has: page.locator('a[href*="haushalt-wohnen.html"]') }).first();
