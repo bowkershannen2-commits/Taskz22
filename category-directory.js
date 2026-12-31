@@ -2,6 +2,15 @@
 const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const aliases={
+
+ bucket:["bucket","buckets","pail","pails","eimer","eimer","kuebel","kübel","bottich","bottiche","wanne","wannen","behaelter","behälter","container","containers","tub","tubs","vat","vats","wasserbehaelter","wasserbehälter","eimerchen"],
+ buckets:["buckets","bucket","pail","pails","eimer","kuebel","kübel","bottich","wanne","behaelter","behälter","container","tub","vat"],
+ pail:["pail","pails","bucket","buckets","eimer","kuebel","kübel","bottich","wanne","behälter","container","tub"],
+ eimer:["eimer","bucket","buckets","pail","kuebel","kübel","bottich","wanne","behälter","container","tub"],
+ kübel:["kübel","kuebel","bucket","buckets","pail","eimer","bottich","wanne","behälter","container","tub"],
+ kuebel:["kuebel","kübel","bucket","buckets","pail","eimer","bottich","wanne","behaelter","behälter","container","tub"],
+ tub:["tub","tubs","bucket","buckets","pail","eimer","kübel","kuebel","bottich","wanne","container","vat"],
+ container:["container","containers","bucket","buckets","pail","eimer","kübel","kuebel","bottich","wanne","tub","behälter","behaelter"],
  nagel:["nagel","naegel","nails","nail","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws","claw"],
  nails:["nails","nail","nagel","naegel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],
  nail:["nail","nails","nagel","naegel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],
