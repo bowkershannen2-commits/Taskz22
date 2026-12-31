@@ -1,5 +1,6 @@
 (()=>{"use strict";
-const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[\s-]+/g,"").trim();
+const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const cache=new Map();
 const loadGuide=url=>{
  const key=url.href;
@@ -42,14 +43,14 @@ document.querySelectorAll("form.category-card-search").forEach(form=>{
  const url=new URL(link.getAttribute("href"),window.location.href);
  let sequence=0;
  input.addEventListener("input",async()=>{
-  const query=normalize(input.value);
+  const query=tokens(input.value);
   const current=++sequence;
   if(!query){status.textContent="Suche innerhalb dieser Kategorie.";return;}
   status.textContent="Suche läuft …";
   try{
    const groups=await loadGuide(url);
    if(current!==sequence)return;
-   const matches=groups.filter(group=>group.text.includes(query));
+   const matches=groups.filter(group=>query.every(term=>group.text.includes(term)));
    if(matches.length){
     status.textContent=matches.length+" Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
    }else{
