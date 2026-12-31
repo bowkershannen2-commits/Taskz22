@@ -18,7 +18,8 @@ status.textContent="Durchsuche nur diesen Ratgeber.";
 box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
-const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[\s-]+/g,"").trim();
+const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const tokens=s=>norm(s).split(/\s+/).filter(Boolean);
 const groups=[];
 let current=null;
 [...main.children].forEach(node=>{
@@ -33,10 +34,10 @@ let current=null;
 });
 groups.forEach(group=>group.text=norm(group.nodes.map(node=>node.innerText||node.textContent||"").join(" ")));
 const run=()=>{
- const query=norm(input.value);
+ const query=tokens(input.value);
  let count=0;
  groups.forEach(group=>{
-  const show=!query||group.text.includes(query);
+  const show=!query.length||query.every(term=>group.text.includes(term));
   group.nodes.forEach(node=>{node.hidden=!show;});
   if(show)count++;
  });
