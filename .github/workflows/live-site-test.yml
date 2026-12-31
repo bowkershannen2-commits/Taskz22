@@ -51,13 +51,15 @@ jobs:
               assert((await page.locator('.cards article:visible').count()) > 0, 'Homepage search hid all matching cards');
 
               await page.goto(base + '/shopping/', { waitUntil: 'networkidle' });
-              const categoryForm = page.locator('form.category-card-search').filter({
+              const categoryCard = page.locator('article').filter({
                 has: page.locator('a[href*="haushalt-wohnen.html"]')
               }).first();
+              const categoryForm = categoryCard.locator('form.category-card-search');
               assert.equal(await categoryForm.count(), 1, 'Household category search form missing');
               await categoryForm.locator('input[type="search"]').fill('Winter Garten');
               await page.waitForFunction(() => {
-                const el = document.querySelector('form.category-card-search a[href*="haushalt-wohnen.html"]')?.closest('form')?.querySelector('.category-card-search-status');
+                const card = document.querySelector('a[href*="haushalt-wohnen.html"]')?.closest('article');
+                const el = card?.querySelector('form.category-card-search .category-card-search-status');
                 return el && !el.textContent.includes('Suche läuft');
               }, null, { timeout: 15000 });
               const preview = await categoryForm.locator('.category-card-search-status').innerText();
