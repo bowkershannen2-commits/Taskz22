@@ -119,6 +119,8 @@ const aliases={
  charcoal:["charcoal","kohle","coal","zeichenkohle","holzkohle","drawing charcoal","charcoal stick"],
  coal:["coal","kohle","charcoal","holzkohle"],
  stift:["stift","stifte","pencil","pencils","bleistift","bleistifte","graphitstift","schreibstift","pen","pens","kugelschreiber","filzstift","marker"],
+ besen:["besen","broom","sweeping brush","push broom","hand broom","kehrbesen","zimmerbesen","straßenbesen","strassenbesen","handfeger","kehrset"],
+ broom:["broom","besen","sweeping brush","push broom","hand broom","kehrbesen","zimmerbesen","handfeger","kehrset"],
  pencil:["pencil","pencils","stift","stifte","bleistift","bleistifte","graphite pencil","graphitstift","drawing pencil"],
  bleistift:["bleistift","bleistifte","pencil","pencils","stift","stifte","graphitstift","drawing pencil"]
 };
@@ -154,7 +156,7 @@ const hasMatch=(text,term)=>{
  const needle=normalize(term);
  if(!needle)return false;
  if(text.includes(needle))return true;
- if(needle.includes(" ")||needle.length<5)return false;
+ if(needle.includes(" ")||needle.length<6)return false;
  return text.split(/\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
 };
 const results=document.createElement("ul");
