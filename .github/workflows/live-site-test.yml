@@ -1,4 +1,4 @@
-name: Live website functional test
+name: Full-site live functional test
 on:
   push:
     branches: [main]
@@ -6,9 +6,9 @@ on:
 permissions:
   contents: read
 jobs:
-  browser-test:
+  full-site-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,75 +18,99 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Test live Taskz22 website
+      - name: Test every published page, internal link, asset and key interaction
         run: |
           node <<'NODE'
           const { chromium } = require('playwright');
           const assert = require('node:assert/strict');
-          const base = 'https://taskz22.de';
+          const BASE = 'https://taskz22.de';
+          const origin = new URL(BASE).origin;
+          const errors = [];
+          const badResponses = [];
+          const checkedResources = new Set();
+          const checkedPages = new Set();
+          const skip = u => /^(mailto:|tel:|javascript:|data:)/i.test(u) || u.startsWith('#');
           (async () => {
             const browser = await chromium.launch({ headless: true });
-            const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
-            const failures = [];
-            page.on('pageerror', e => failures.push('JS: ' + e.message));
-            page.on('console', m => { if (m.type() === 'error') failures.push('Console: ' + m.text()); });
             try {
-              const urls = [
-                '/', '/en/', '/shopping/', '/partner/', '/partnerstatus.html',
-                '/guides/haushalt-wohnen.html', '/guides/laptop.html',
-                '/datenschutz.html', '/impressum.html', '/affiliate-disclosure.html',
-                '/sitemap.xml', '/robots.txt'
-              ];
-              for (const path of urls) {
-                const response = await page.request.get(base + path);
-                assert.equal(response.status(), 200, path + ' returned ' + response.status());
+              const request = await require('playwright').request.newContext({ ignoreHTTPSErrors: false });
+              const sitemapResponse = await request.get(BASE + '/sitemap.xml');
+              assert.equal(sitemapResponse.status(), 200, 'Sitemap unavailable');
+              const xml = await sitemapResponse.text();
+              const pageUrls = [...xml.matchAll(/<loc>\\s*(.*?)\\s*<\\/loc>/g)].map(m => m[1].replaceAll('&amp;', '&'));
+              assert(pageUrls.length > 0, 'Sitemap contains no URLs');
+              const uniquePages = [...new Set(pageUrls)];
+              const allInternal = new Set([BASE + '/', BASE + '/robots.txt', BASE + '/sitemap.xml']);
+              for (const raw of uniquePages) {
+                const u = new URL(raw);
+                assert.equal(u.origin, origin, 'Unexpected external sitemap URL: ' + raw);
+                const res = await request.get(raw);
+                if (!res.ok()) badResponses.push(raw + ' -> HTTP ' + res.status());
+                else checkedPages.add(raw);
+                const type = res.headers()['content-type'] || '';
+                assert(type.includes('text/html'), 'Sitemap page is not HTML: ' + raw + ' (' + type + ')');
+                const html = await res.text();
+                for (const match of html.matchAll(/(?:href|src|srcset)=["']([^"'<>]+)["']/gi)) {
+                  const value = match[1].split(',')[0].trim().split(/\\s+/)[0];
+                  if (!value || skip(value)) continue;
+                  try {
+                    const target = new URL(value, raw);
+                    if (target.origin === origin) allInternal.add(target.href);
+                  } catch {}
+                }
+              }
+              for (const raw of [...allInternal]) {
+                if (checkedResources.has(raw)) continue;
+                checkedResources.add(raw);
+                const res = await request.get(raw);
+                if (!res.ok()) badResponses.push(raw + ' -> HTTP ' + res.status());
+              }
+              assert.equal(badResponses.length, 0, 'Broken sitemap pages/internal links/assets: ' + badResponses.join(' | '));
+
+              const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+              page.on('pageerror', e => errors.push('JS ' + page.url() + ': ' + e.message));
+              page.on('console', m => { if (m.type() === 'error') errors.push('Console ' + page.url() + ': ' + m.text()); });
+              page.on('requestfailed', r => errors.push('Request failed ' + r.url() + ': ' + r.failure()?.errorText));
+              for (const raw of uniquePages) {
+                await page.goto(raw, { waitUntil: 'networkidle', timeout: 30000 });
+                assert.equal(page.url().split('#')[0], raw.split('#')[0], 'Unexpected redirect: ' + raw);
+                assert((await page.title()).trim().length > 0, 'Missing page title: ' + raw);
+                const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => !i.complete || i.naturalWidth === 0).map(i => i.currentSrc || i.src));
+                assert.equal(broken.length, 0, 'Broken images on ' + raw + ': ' + broken.join(', '));
+                const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+                if (overflow) errors.push('Horizontal overflow at desktop: ' + raw);
+                await page.setViewportSize({ width: 390, height: 844 });
+                const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+                if (mobileOverflow) errors.push('Horizontal overflow at mobile: ' + raw);
+                await page.setViewportSize({ width: 1365, height: 900 });
               }
 
-              await page.goto(base + '/', { waitUntil: 'networkidle' });
-              assert((await page.title()).trim().length > 0, 'Homepage has no title');
+              await page.goto(BASE + '/', { waitUntil: 'networkidle' });
               const homeSearch = page.locator('#guide-search');
-              assert.equal(await homeSearch.count(), 1, 'Homepage search input missing');
+              assert.equal(await homeSearch.count(), 1, 'Homepage search missing');
               await homeSearch.fill('laptop');
-              assert((await page.locator('.search-status').innerText()).includes('Treffer'), 'Homepage search did not return a result');
-              assert((await page.locator('.cards article:visible').count()) > 0, 'Homepage search hid all matching cards');
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage search did not return results');
+              assert(await page.locator('.cards article:visible').count() > 0, 'Homepage search hid all results');
 
-              await page.goto(base + '/shopping/', { waitUntil: 'networkidle' });
-              const categoryCard = page.locator('article').filter({
-                has: page.locator('a[href*="haushalt-wohnen.html"]')
-              }).first();
-              const categoryForm = categoryCard.locator('form.category-card-search');
-              assert.equal(await categoryForm.count(), 1, 'Household category search form missing');
-              await categoryForm.locator('input[type="search"]').fill('Winter Garten');
+              await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
+              const card = page.locator('article').filter({ has: page.locator('a[href*="haushalt-wohnen.html"]') }).first();
+              const form = card.locator('form.category-card-search');
+              assert.equal(await form.count(), 1, 'Household category search missing');
+              await form.locator('input[type="search"]').fill('Winter Garten');
               await page.waitForFunction(() => {
-                const card = document.querySelector('a[href*="haushalt-wohnen.html"]')?.closest('article');
-                const el = card?.querySelector('form.category-card-search .category-card-search-status');
+                const el = document.querySelector('a[href*="haushalt-wohnen.html"]')?.closest('article')?.querySelector('.category-card-search-status');
                 return el && !el.textContent.includes('Suche läuft');
-              }, null, { timeout: 15000 });
-              const preview = await categoryForm.locator('.category-card-search-status').innerText();
-              assert(/Wintergarten|Treffer/i.test(preview), 'Winter Garten search failed: ' + preview);
-              await categoryForm.locator('input[type="search"]').press('Enter');
-              await page.waitForURL(/haushalt-wohnen\.html\?q=/);
+              }, null, { timeout: 20000 });
+              assert(/Wintergarten|Treffer/i.test(await form.locator('.category-card-search-status').innerText()), 'Category live search failed');
+              await form.locator('input[type="search"]').press('Enter');
+              await page.waitForURL(/haushalt-wohnen\\.html\\?q=/);
               await page.waitForLoadState('networkidle');
               assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Winter Garten');
-              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Wintergarten section not visible after search');
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
 
-              await page.setViewportSize({ width: 390, height: 844 });
-              await page.goto(base + '/', { waitUntil: 'networkidle' });
-              const dimensions = await page.evaluate(() => ({
-                viewport: document.documentElement.clientWidth,
-                document: document.documentElement.scrollWidth
-              }));
-              assert(dimensions.document <= dimensions.viewport + 1, 'Homepage overflows horizontally on mobile: ' + JSON.stringify(dimensions));
-
-              const imageResults = await page.locator('img').evaluateAll(imgs => imgs.map(i => ({
-                src: i.currentSrc || i.src, complete: i.complete, width: i.naturalWidth
-              })));
-              const brokenImages = imageResults.filter(i => !i.complete || i.width === 0);
-              assert.equal(brokenImages.length, 0, 'Broken homepage images: ' + JSON.stringify(brokenImages));
-              assert.equal(failures.length, 0, 'Browser errors: ' + failures.join(' | '));
-              console.log(JSON.stringify({ status: 'PASS', checkedPages: urls, homepageSearch: 'PASS', winterGartenSearch: 'PASS', mobileOverflow: 'PASS', homepageImages: imageResults.length, browserErrors: failures }, null, 2));
-            } finally {
-              await browser.close();
-            }
+              assert.equal(errors.length, 0, 'Browser errors: ' + errors.join(' | '));
+              console.log(JSON.stringify({ status: 'PASS', sitemapPages: checkedPages.size, internalLinksAndAssets: checkedResources.size, responsiveViewports: ['1365x900','390x844'], homepageSearch: 'PASS', categoryLiveSearchAndNavigation: 'PASS', browserErrors: errors }, null, 2));
+              await request.dispose();
+            } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exit(1); });
           NODE
