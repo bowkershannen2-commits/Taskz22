@@ -307,3 +307,25 @@
 .home-partner-cta p:not(.eyebrow){color:var(--muted);max-width:720px}
 .home-partner-cta>a{font-weight:750;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:740px){.home-hero{padding:48px 0 30px}.home-partner-cta{margin:0 12px 38px;padding:20px}}
+
+
+/* Site-wide visible, persistent masthead and navigation */
+body>header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:12px max(20px,calc((100% - 1080px)/2 + 24px));
+  background:rgba(255,255,255,.98);
+  border-bottom:1px solid var(--line);
+  box-shadow:0 2px 12px rgba(23,33,43,.07);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+body>header .brand{display:inline-flex;align-items:center;min-height:42px;font-size:1.08rem;letter-spacing:.15em;font-weight:900;color:var(--ink)}
+body>header nav{align-items:center;gap:clamp(12px,2.2vw,24px)}
+body>header nav a{display:inline-flex;align-items:center;min-height:42px;padding:7px 2px;color:var(--ink);font-size:.94rem;font-weight:650;text-decoration:none;border-bottom:2px solid transparent}
+body>header nav a:hover,body>header nav a:focus-visible{color:var(--accent);border-bottom-color:var(--accent)}
+@media(max-width:740px){body>header{padding:9px 18px;gap:4px}body>header nav{width:100%;gap:8px 18px}body>header nav a{min-height:36px;font-size:.9rem}}
