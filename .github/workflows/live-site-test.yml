@@ -109,6 +109,23 @@ jobs:
               await homeSearch.fill('laptop');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage laptop search did not return results');
+              await homeSearch.fill('Apple');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Apple search returned no results');
+              assert(await page.locator('.site-search-results a[href*="guides/laptop.html"]').count() > 0, 'Apple search did not return the laptop guide');
+              await homeSearch.fill('Macbok');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage typo-tolerant MacBook search returned no results');
+              assert(await page.locator('.site-search-results a[href*="guides/laptop.html"]').count() > 0, 'Misspelled MacBook search did not return the laptop guide');
+              await page.goto(BASE + '/guides/laptop.html', { waitUntil: 'networkidle' });
+              const laptopGuideSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await laptopGuideSearch.fill('Apple');
+              await page.waitForFunction(() => {
+                const status = document.querySelector('.category-search-status');
+                return status && !status.textContent.includes('Suche läuft');
+              }, null, { timeout: 10000 });
+              assert(/Treffer|Abschnitte/i.test(await page.locator('.category-search-status').innerText()), 'Apple search failed inside laptop guide');
+              assert(await page.locator('main.article h2:visible').filter({ hasText: 'Apple' }).count(), 'Apple section was not shown in laptop guide');
               await homeSearch.fill('Dogge');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Dogge search did not return results');
