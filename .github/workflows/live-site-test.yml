@@ -215,6 +215,7 @@ jobs:
               await page.waitForLoadState('networkidle');
               assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Winter Garten');
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
+              await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const foodCard = page.locator('article').filter({ has: page.locator('a[href*="guides/reis.html"]') }).first();
               const foodForm = foodCard.locator('form.category-card-search');
               assert.equal(await foodForm.count(), 1, 'Food category search missing');
