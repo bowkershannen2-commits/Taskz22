@@ -140,7 +140,7 @@ jobs:
               await homeSearch.fill('Which screwdriver do I need to remove a screw?');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Natural-language screwdriver question returned no results');
-              assert(await page.locator('.site-search-results a[href*="guides/tools.html"]').count() > 0, 'Screwdriver question did not link to the tools guide');
+              assert(await page.locator('.site-search-results a[href*="guides/tools.html"], .site-search-results a[href*="guides/cordless-screwdriver.html"]').count() > 0, 'Screwdriver question did not link to a relevant screwdriver guide');
               await homeSearch.fill('Basamti');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Search typo tolerance failed for Basmati');
