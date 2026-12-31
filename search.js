@@ -1,10 +1,12 @@
 (()=>{"use strict";
-const form=document.querySelector(".site-search");
-if(!form)return;
-const input=form.querySelector('input[type="search"]');
-const status=form.querySelector(".search-status");
+const section=document.querySelector(".site-search");
+if(!section)return;
+const input=section.querySelector('input[type="search"]');
+const status=section.querySelector(".search-status");
+if(!input||!status)return;
 const cards=[...document.querySelectorAll("#ratgeber .cards article")];
-const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[\s-]+/g,"");
+const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const results=document.createElement("ul");
 results.className="site-search-results";
 results.setAttribute("aria-live","polite");
@@ -14,44 +16,49 @@ const loadIndex=()=>{
  if(indexPromise)return indexPromise;
  status.textContent="Suchindex wird geladen …";
  indexPromise=(async()=>{
-  const sitemap=await fetch("/sitemap.xml",{cache:"no-cache"});
+  const sitemap=await fetch("/sitemap.xml",{cache:"no-cache",credentials:"same-origin"});
   if(!sitemap.ok)throw new Error("Sitemap konnte nicht geladen werden");
   const xml=new DOMParser().parseFromString(await sitemap.text(),"application/xml");
-  const urls=Array.from(xml.getElementsByTagNameNS("*","loc")).map(node=>node.textContent.trim()).filter(url=>new URL(url,location.href).origin===location.origin);
+  if(xml.querySelector("parsererror"))throw new Error("Sitemap ist ungültig");
+  const urls=[...xml.getElementsByTagNameNS("*","loc")].map(node=>node.textContent.trim()).filter(value=>{
+   try{return new URL(value,location.href).origin===location.origin;}catch{return false;}
+  });
   const pages=await Promise.all(urls.map(async url=>{
    try{
-    const response=await fetch(url,{cache:"no-cache"});
+    const response=await fetch(url,{cache:"no-cache",credentials:"same-origin"});
     if(!response.ok)return null;
     const doc=new DOMParser().parseFromString(await response.text(),"text/html");
     const main=doc.querySelector("main");
-    const title=(main?.querySelector("h1")?.textContent||doc.title||url).trim();
-    const text=normalize((doc.title||"")+" "+title+" "+(main?.textContent||""));
-    return {url,title,text};
+    if(!main)return null;
+    const title=(main.querySelector("h1")?.textContent||doc.title||url).trim();
+    const body=normalize((doc.title||"")+" "+title+" "+main.textContent);
+    return {url,title,body};
    }catch{return null;}
   }));
   return pages.filter(Boolean);
- })();
+ })().catch(error=>{indexPromise=null;throw error;});
  return indexPromise;
 };
 let sequence=0;
 const update=async()=>{
- const raw=input.value.trim();
+ const query=tokens(input.value);
  const current=++sequence;
  results.replaceChildren();
- if(!raw){
+ if(!query.length){
   cards.forEach(card=>card.hidden=false);
   status.textContent="Durchsuche alle Ratgeber und Kategorien.";
   return;
  }
- const terms=raw.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").trim().split(/[\s-]+/).filter(Boolean).map(normalize);
  cards.forEach(card=>card.hidden=true);
  status.textContent="Suche läuft …";
  try{
   const pages=await loadIndex();
   if(current!==sequence)return;
-  const matches=pages.filter(page=>terms.every(term=>page.text.includes(term)));
-  status.textContent=matches.length?(matches.length+" passende Treffer"):"0 passende Treffer";
-  matches.slice(0,12).forEach(page=>{
+  const ranked=pages.map(page=>({...page,score:query.reduce((score,term)=>score+(page.body.includes(term)?1:0),0)}))
+   .filter(page=>page.score===query.length)
+   .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"de"));
+  status.textContent=ranked.length?ranked.length+" passende Treffer":"Keine passenden Treffer gefunden. Versuche einzelne Stichwörter oder eine andere Formulierung.";
+  ranked.slice(0,20).forEach(page=>{
    const li=document.createElement("li");
    const link=document.createElement("a");
    link.href=page.url;
@@ -60,8 +67,9 @@ const update=async()=>{
    results.append(li);
   });
  }catch(error){
-  if(current===sequence)status.textContent="Suche momentan nicht verfügbar. Bitte später erneut versuchen.";
+  if(current===sequence)status.textContent="Suche momentan nicht verfügbar. Bitte erneut versuchen.";
  }
 };
 input.addEventListener("input",update);
+section.addEventListener("submit",event=>event.preventDefault());
 })();
