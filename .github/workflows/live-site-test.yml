@@ -37,7 +37,7 @@ jobs:
               const sitemapResponse = await request.get(BASE + '/sitemap.xml');
               assert.equal(sitemapResponse.status(), 200, 'Sitemap unavailable');
               const xml = await sitemapResponse.text();
-              const pageUrls = [...xml.matchAll(/<loc>\\s*(.*?)\\s*<\\/loc>/g)].map(m => m[1].replaceAll('&amp;', '&'));
+              const pageUrls = [...xml.matchAll(/<loc>\s*(.*?)\s*<\\/loc>/g)].map(m => m[1].replaceAll('&amp;', '&'));
               assert(pageUrls.length > 0, 'Sitemap contains no URLs');
               const uniquePages = [...new Set(pageUrls)];
               const allInternal = new Set([BASE + '/', BASE + '/robots.txt', BASE + '/sitemap.xml']);
@@ -51,7 +51,7 @@ jobs:
                 assert(type.includes('text/html'), 'Sitemap page is not HTML: ' + raw + ' (' + type + ')');
                 const html = await res.text();
                 for (const match of html.matchAll(/(?:href|src|srcset)=["']([^"'<>]+)["']/gi)) {
-                  const value = match[1].split(',')[0].trim().split(/\\s+/)[0];
+                  const value = match[1].split(',')[0].trim().split(/\s+/)[0];
                   if (!value || skip(value)) continue;
                   try {
                     const target = new URL(value, raw);
@@ -103,7 +103,7 @@ jobs:
               }, null, { timeout: 20000 });
               assert(/Wintergarten|Treffer/i.test(await form.locator('.category-card-search-status').innerText()), 'Category live search failed');
               await form.locator('input[type="search"]').press('Enter');
-              await page.waitForURL(/haushalt-wohnen\\.html\\?q=/);
+              await page.waitForURL(/haushalt-wohnen\.html\?q=/);
               await page.waitForLoadState('networkidle');
               assert.equal(await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').inputValue(), 'Winter Garten');
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Wintergarten' }).count(), 'Guide search result missing');
