@@ -10,6 +10,11 @@ const stopWords=new Set("a an the and or but for to of in on at by with from as 
 const tokens=value=>normalize(value).split(/\s+/).filter(term=>term&&!stopWords.has(term));
 const riceTerms=["rice","reis","rices","reiskorn","reiskoerner","reiskörner","basmati","basmatireis","jasmine rice","jasminreis","long grain rice","langkornreis","short grain rice","rundkornreis","brown rice","wholegrain rice","vollkornreis","naturreis","white rice","weisser reis","weißer reis","parboiled rice","parboiled reis","risotto rice","risottoreis","arborio","carnaroli","sushi rice","sushireis","rice pudding","milchreis","fried rice","gebratener reis","rice cooker","reiskocher","rice cooking","reis kochen","cooked rice","gekochter reis","rice storage","reis aufbewahren"];
 const aliases={
+ apple:["apple","mac","macbook","macbook air","macbook pro","macos","m series","apple silicon"],
+ mac:["mac","apple","macbook","macbook air","macbook pro","macos","apple silicon"],
+ macbook:["macbook","macbook air","macbook pro","apple","mac","macos"],
+ windows:["windows","windows laptop","pc laptop","microsoft"],
+ chromebook:["chromebook","chromeos","chrome os","google laptop"],
  buy:["buy","buying","purchase","purchasing","shop","shopping","kaufen","kauf","käufe","erwerben","anschaffen","price comparison","preisvergleich"],
  purchase:["purchase","purchasing","buy","buying","kaufen","kauf","erwerben","anschaffen"],
  compare:["compare","comparison","comparing","vergleich","vergleichen","gegenüberstellen","gegenueberstellen"],
@@ -223,16 +228,24 @@ const update=async()=>{
   if(current!==sequence)return;
   const excluded=/\/(impressum|datenschutz|legal-notice|privacy-notice|affiliate-disclosure|partnerstatus)(\.html)?$/i;
   const ranked=pages.filter(page=>!excluded.test(new URL(page.url).pathname)).map(page=>{
-   const matched=query.filter(terms=>terms.some(term=>hasMatch(page.body,term)));
-   if(!matched.length)return {...page,score:0,coverage:0};
-   const score=matched.reduce((total,terms)=>{
-    const inTitle=terms.some(term=>hasMatch(normalize(page.title),term));
+   const title=normalize(page.title);
+   const matched=query.map(terms=>{
+    const inTitle=terms.some(term=>hasMatch(title,term));
     const inHeading=terms.some(term=>hasMatch(page.headings,term));
-    return total+(inTitle?8:0)+(inHeading?4:0)+2;
+    const inBody=terms.some(term=>hasMatch(page.body,term));
+    return {terms,inTitle,inHeading,inBody,matched:inTitle||inHeading||inBody};
+   }).filter(group=>group.matched);
+   if(!matched.length)return {...page,score:0,coverage:0};
+   const score=matched.reduce((total,group)=>{
+    const best=group.inTitle?16:group.inHeading?9:group.inBody?2:0;
+    return total+best;
    },0);
-   return {...page,score,coverage:matched.length/query.length};
+   const phrase=normalize(input.value);
+   const phraseBonus=phrase.length>2&&title.includes(phrase)?12:0;
+   const languageBonus=(document.documentElement.lang==="en")===page.url.includes("/en/")?2:0;
+   return {...page,score:score+phraseBonus+languageBonus,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
-   .sort((a,b)=>b.score-a.score||b.coverage-a.coverage||a.title.localeCompare(b.title,"de"));
+   .sort((a,b)=>b.coverage-a.coverage||b.score-a.score||a.title.localeCompare(b.title,"de"));
   status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant results":ranked.length+" passende Treffer"):(document.documentElement.lang==="en"?"No relevant results. Try a shorter phrase or a different keyword.":"Keine passenden Ergebnisse. Versuche einen kürzeren Suchbegriff oder ein anderes Stichwort.");
   ranked.slice(0,12).forEach((page,index)=>{
    const card=document.createElement("article");
