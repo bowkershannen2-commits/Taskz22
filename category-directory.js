@@ -3,8 +3,15 @@ const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD"
 const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const aliases={
 
- bit:["bit","bits","screwdriver bit","screwdriver bits","driver bit","driver bits","insert bit","insert bits","bit insert","bit inserts","screw bit","screw bits","drill bit","drill bits","impact bit","impact bits","torx bit","torx bits","phillips bit","pozidriv bit","hex bit","bit holder","bit set","bitsets","bitsatz","bitset","schrauberbit","schrauberbits","schraubbit","schraubbits","schraubendreherbit","schraubendreherbits","einsatz","schraubendrehereinsatz","bitsatz","werkzeugbit"],
- bits:["bits","bit","screwdriver bits","driver bits","insert bits","bit inserts","screw bits","drill bits","impact bits","torx bits","phillips bits","pozidriv bits","hex bits","bit holder","bit set","bitsets","bitsatz","bitset","schrauberbits","schrauberbit","schraubendreherbits","schraubendreherbit","werkzeugbits","einsatzbits"],
+ horsebit:["horsebit","horsebits","horse bit","horse bits","equine bit","equine bits","bit for horse","bits for horses","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","snaffle bits","curb bit","curb bits","pelham","kimblewick","gag bit","double bridle","kandare","kandarengebiss","wassertrense","d-ring","eggbutt","loose ring","baucher"],
+ horsebits:["horsebits","horsebit","horse bits","horse bit","equine bits","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","curb bits"],
+ pferdegebiss:["pferdegebiss","pferdegebisse","gebiss","gebisse","horse bit","horse bits","horsebit","horsebits","equine bit","snaffle","trense","trensen","kandare","kandarengebiss"],
+ gebiss:["gebiss","gebisse","pferdegebiss","pferdegebisse","horse bit","horse bits","horsebit","horsebits","snaffle","snaffle bit","trense","trensen","kandare","kandarengebiss"],
+ trense:["trense","trensen","snaffle","snaffle bit","snaffle bits","horse bit","horse bits","pferdegebiss","pferdegebisse","gebiss","gebisse","zaumzeug"],
+ snaffle:["snaffle","snaffles","snaffle bit","snaffle bits","horse bit","horse bits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen"],
+ kandare:["kandare","kandaren","kandarengebiss","curb bit","curb bits","horse bit","horse bits","pferdegebiss","gebiss"],
+ bit:["bit","bits","horse bit","horse bits","horsebit","horsebits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","snaffle","snaffle bit","curb bit","pelham","kandare","screwdriver bit","screwdriver bits","driver bit","driver bits","insert bit","insert bits","bit insert","bit inserts","screw bit","screw bits","drill bit","drill bits","impact bit","impact bits","torx bit","torx bits","phillips bit","pozidriv bit","hex bit","bit holder","bit set","bitsets","bitsatz","bitset","schrauberbit","schrauberbits","schraubbit","schraubbits","schraubendreherbit","schraubendreherbits","einsatz","schraubendrehereinsatz","bitsatz","werkzeugbit"],
+ bits:["bits","bit","horse bits","horse bit","horsebits","horsebit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","snaffle bit","curb bits","pelham","kandare","screwdriver bits","driver bits","insert bits","bit inserts","screw bits","drill bits","impact bits","torx bits","phillips bits","pozidriv bits","hex bits","bit holder","bit set","bitsets","bitsatz","bitset","schrauberbits","schrauberbit","schraubendreherbits","schraubendreherbit","werkzeugbits","einsatzbits"],
  schrauberbit:["schrauberbit","schrauberbits","bit","bits","screwdriver bit","screwdriver bits","driver bit","driver bits","schraubendreherbit","schraubendreherbits","bitsatz","bitset"],
  schrauberbits:["schrauberbits","schrauberbit","bits","bit","screwdriver bits","driver bits","schraubendreherbits","bitsatz","bitset"],
  bohrer:["bohrer","bohrersatz","bohrerbits","drill","drills","drill bit","drill bits","bohrbit","bohrbits","spiralbohrer","holzbohrer","metallbohrer","steinbohrer"],
@@ -35,8 +42,8 @@ const aliases={
  vogel:["vogel","vogel","vogelarten","singvogel","singvoegel","wildvogel","wildvoegel","bird","birds","avian","fowl","gefluegel"],
  elephant:["elephant","elephants","elefant","elefanten","ruessel","pachyderm"],
  elefant:["elefant","elefanten","elephant","elephants","ruessel","pachyderm"],
- horse:["horse","horses","equine","mare","stallion","foal","pferd","pferde","stute","hengst","fohlen"],
- pferd:["pferd","pferde","horse","horses","equine","stute","hengst","fohlen"],
+ horse:["horse","horses","equine","mare","stallion","foal","pferd","pferde","stute","hengst","fohlen","horsebit","horsebits","horse bit","horse bits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","curb bit","pelham","kandare"],
+ pferd:["pferd","pferde","horse","horses","equine","stute","hengst","fohlen","horsebit","horsebits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","kandare"],
  rabbit:["rabbit","rabbits","bunny","bunnies","hare","hares","kaninchen","hase","hasen"],
  kaninchen:["kaninchen","rabbit","rabbits","bunny","bunnies","hase","hasen"],
  fish:["fish","fishes","aquatic animal","aquatic animals","fisch","fische","zierfisch","zierfische"],
