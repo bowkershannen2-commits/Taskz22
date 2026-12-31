@@ -103,7 +103,13 @@ const aliases={
  pencil:["pencil","pencils","stift","stifte","bleistift","bleistifte","graphite pencil","graphitstift","drawing pencil"],
  bleistift:["bleistift","bleistifte","pencil","pencils","stift","stifte","graphitstift","drawing pencil"]
 };
-const queryGroups=value=>tokens(value).map(term=>aliases[term]||[term]);
+const phraseAliases={
+ "horse bit":["horse bit","horse bits","horsebit","horsebits","equine bit","equine bits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","snaffle bits","curb bit","curb bits","pelham","kimblewick","gag bit","kandare","kandarengebiss","wassertrense"],
+ "horse bits":["horse bits","horse bit","horsebits","horsebit","equine bits","equine bit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","zaumzeug","snaffle bits","snaffle bit","curb bits","curb bit","pelham","kimblewick","gag bit","kandare","kandarengebiss","wassertrense"],
+ "equine bit":["equine bit","equine bits","horse bit","horse bits","horsebit","horsebits","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","snaffle","curb bit","pelham"],
+ "equine bits":["equine bits","equine bit","horse bits","horse bit","horsebits","horsebit","pferdegebisse","pferdegebiss","gebisse","gebiss","trensen","trense","snaffle bits","curb bits","pelham"]
+};
+const queryGroups=value=>{const phrase=normalize(value);if(phraseAliases[phrase])return [phraseAliases[phrase]];return tokens(value).map(term=>aliases[term]||[term]);};
 const editDistance=(a,b)=>{
  if(Math.abs(a.length-b.length)>1)return 2;
  let previous=Array.from({length:b.length+1},(_,i)=>i);
