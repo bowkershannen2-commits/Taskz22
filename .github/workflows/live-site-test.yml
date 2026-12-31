@@ -37,7 +37,7 @@ jobs:
               const sitemapResponse = await request.get(BASE + '/sitemap.xml');
               assert.equal(sitemapResponse.status(), 200, 'Sitemap unavailable');
               const xml = await sitemapResponse.text();
-              const pageUrls = [...xml.matchAll(/<loc>\s*(.*?)\s*<\\/loc>/g)].map(m => m[1].replaceAll('&amp;', '&'));
+              const pageUrls = xml.split('<loc>').slice(1).map(s => s.split('</loc>')[0].trim().replaceAll('&amp;', '&'));
               assert(pageUrls.length > 0, 'Sitemap contains no URLs');
               const uniquePages = [...new Set(pageUrls)];
               const allInternal = new Set([BASE + '/', BASE + '/robots.txt', BASE + '/sitemap.xml']);
