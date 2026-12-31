@@ -81,3 +81,11 @@
 .goal-remove{min-height:34px;padding:5px 10px;background:transparent;color:var(--muted);border:1px solid var(--line);font-size:.82rem}
 .goal-empty{color:var(--muted);font-size:.92rem}
 @media(max-width:740px){.goal-planner{padding:20px}.goal-columns,.goal-fields{grid-template-columns:1fr}}
+
+/* Taskz dual-purpose discovery and partnership proposition */
+.mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:26px auto 34px;max-width:1180px;padding:0 20px}
+.mission-grid article{min-width:0;padding:24px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.mission-grid h2{margin:4px 0 10px;font-size:clamp(1.3rem,2.4vw,1.8rem)}
+.mission-grid p:not(.eyebrow){color:var(--muted)}
+.mission-grid a{font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:680px){.mission-grid{grid-template-columns:1fr;padding:0 14px;gap:12px}.mission-grid article{padding:19px}}
