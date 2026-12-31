@@ -99,6 +99,10 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Dogge search did not return results');
               assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Dogge result did not link to pet guide');
+              await homeSearch.fill('Deutsche Dogge Nails');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Deutsche Dogge Nails search did not return results');
+              assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Deutsche Dogge Nails result did not link to pet guide');
               await homeSearch.fill('Winter Garten');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Winter Garten search did not return results');
