@@ -9,6 +9,18 @@ const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD"
 const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const aliases={
 
+ screwdriver:["screwdriver","screwdrivers","screw driver","screw drivers","screwdriver tool","hand screwdriver","manual screwdriver","screwdriver bit","driver bit","bit driver","bit holder","screwdriver set","screwdriver handle","screwdriver tip","flathead","flat head","slotted screwdriver","slotted driver","Phillips","Phillips head","crosshead","cross head","Pozidriv","Torx","star driver","hex screwdriver","Allen screwdriver","Robertson","square drive","precision screwdriver","jewellers screwdriver","electric screwdriver","powered screwdriver","cordless screwdriver","Schraubendreher","Schraubendreher","Schraubenzieher","Schraubendreherbits","Schrauberbit","Bit Schraubendreher","Schlitzschraubendreher","Kreuzschlitzschraubendreher","Pozidriv Schraubendreher","Torx Schraubendreher","Sechskant Schraubendreher","Inbusschraubendreher","Präzisionsschraubendreher","Elektrischer Schraubendreher","Akkuschrauber","Handschraubendreher","Dreher","Schraubwerkzeug"],
+ schraubendreher:["schraubendreher","schraubenzieher","screwdriver","screwdrivers","schlitzschraubendreher","kreuzschlitzschraubendreher","torx schraubendreher","pozidriv schraubendreher","inbusschraubendreher","sechskant schraubendreher","praezisionsschraubendreher","elektrischer schraubendreher","handschraubendreher","schrauberbit","bit schraubendreher","akkuschrauber"],
+ schraubenzieher:["schraubenzieher","schraubendreher","screwdriver","screwdrivers","schlitzschraubendreher","kreuzschlitzschraubendreher","torx schraubendreher","inbusschraubendreher","praezisionsschraubendreher","akkuschrauber"],
+ flathead:["flathead","flat head","slotted","slotted screwdriver","flat blade","flat blade screwdriver","schlitz","schlitzschraubendreher","screwdriver","schraubendreher"],
+ slotted:["slotted","slotted screwdriver","flathead","flat head","flat blade","schlitz","schlitzschraubendreher","screwdriver","schraubendreher"],
+ phillips:["phillips","phillips head","crosshead","cross head","cross point","crosspoint","kreuzschlitz","kreuzschlitzschraubendreher","screwdriver","schraubendreher"],
+ torx:["torx","star drive","star bit","torx bit","torx screwdriver","torx schraubendreher","screwdriver","schraubendreher"],
+ pozidriv:["pozidriv","pozidrive","pozi","pzd","pozidriv screwdriver","pozidriv schraubendreher","kreuzschlitz","screwdriver","schraubendreher"],
+ hex:["hex","hex head","hex screwdriver","hex driver","allen","allen key","inbus","inbusschluessel","inbusschraubendreher","sechskant","sechskantschluessel","screwdriver","schraubendreher"],
+ inbus:["inbus","inbusschluessel","inbusschraubendreher","allen","allen key","hex key","hex screwdriver","sechskant","screwdriver","schraubendreher"],
+ akkuschrauber:["akkuschrauber","cordless screwdriver","cordless drill","electric screwdriver","power screwdriver","bohrschrauber","akku bohrschrauber","elektrischer schraubendreher","screwdriver","schraubendreher"],
+ driver:["driver","screwdriver","screw driver","bit driver","screwdriver bit","driver bit","schraubendreher","schraubenzieher","schrauberbit"],
  dog:["dog","dogs","puppy","puppies","canine","canines","hund","hunde","welpe","welpen","hundewelpe","haustierhund"],
  hund:["hund","hunde","dog","dogs","puppy","puppies","welpe","welpen","canine","canines"],
  puppy:["puppy","puppies","dog","dogs","welpe","welpen","junghund"],
