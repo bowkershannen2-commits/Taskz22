@@ -1,15 +1,70 @@
 (()=>{"use strict";
+const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ß/g,"ss").trim();
+const cache=new Map();
+const loadGuide=url=>{
+ const key=url.href;
+ if(!cache.has(key)){
+  cache.set(key,fetch(key,{credentials:"same-origin"}).then(response=>{
+   if(!response.ok)throw new Error("Ratgeber konnte nicht geladen werden");
+   return response.text();
+  }).then(html=>{
+   const doc=new DOMParser().parseFromString(html,"text/html");
+   const main=doc.querySelector("main.article");
+   if(!main)throw new Error("Ratgeberinhalt nicht gefunden");
+   const groups=[];
+   let current=null;
+   [...main.children].forEach(node=>{
+    if(node.tagName==="SCRIPT"||node.tagName==="H1")return;
+    if(node.tagName==="H2"){
+     current={title:(node.textContent||"Abschnitt").trim(),text:""};
+     groups.push(current);
+    }else{
+     if(!current){current={title:"Einleitung",text:""};groups.push(current);}
+     current.text+=" "+(node.textContent||"");
+    }
+   });
+   groups.forEach(group=>group.text=normalize(group.title+" "+group.text));
+   return groups;
+  }).catch(error=>{cache.delete(key);throw error;}));
+ }
+ return cache.get(key);
+};
 document.querySelectorAll("form.category-card-search").forEach(form=>{
+ const card=form.closest("article");
+ const link=card&&card.querySelector("a[href]");
+ const input=form.querySelector('input[type="search"]');
+ if(!link||!input)return;
+ const status=document.createElement("p");
+ status.className="category-card-search-status";
+ status.setAttribute("aria-live","polite");
+ status.textContent="Suche innerhalb dieser Kategorie.";
+ form.append(status);
+ const url=new URL(link.getAttribute("href"),window.location.href);
+ let sequence=0;
+ input.addEventListener("input",async()=>{
+  const query=normalize(input.value);
+  const current=++sequence;
+  if(!query){status.textContent="Suche innerhalb dieser Kategorie.";return;}
+  status.textContent="Suche läuft …";
+  try{
+   const groups=await loadGuide(url);
+   if(current!==sequence)return;
+   const matches=groups.filter(group=>group.text.includes(query));
+   if(matches.length){
+    status.textContent=matches.length+" Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
+   }else{
+    status.textContent="Keine Treffer in dieser Kategorie. Anderen Begriff versuchen.";
+   }
+  }catch(error){
+   if(current===sequence)status.textContent="Live-Suche gerade nicht verfügbar. Mit Enter den Ratgeber öffnen.";
+  }
+ });
  form.addEventListener("submit",event=>{
   event.preventDefault();
-  const card=form.closest("article");
-  const link=card&&card.querySelector("a[href]");
-  if(!link)return;
-  const url=new URL(link.getAttribute("href"),window.location.href);
-  const input=form.querySelector('input[type="search"]');
-  const query=input?input.value.trim():"";
-  if(query)url.searchParams.set("q",query);else url.searchParams.delete("q");
-  window.location.assign(url.href);
+  const destination=new URL(link.getAttribute("href"),window.location.href);
+  const query=input.value.trim();
+  if(query)destination.searchParams.set("q",query);else destination.searchParams.delete("q");
+  window.location.assign(destination.href);
  });
 });
 })();
