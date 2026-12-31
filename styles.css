@@ -41,3 +41,12 @@
 .partner-status-panel p{margin:6px 0 0;color:var(--muted)}
 .status-dot{width:12px;height:12px;flex:0 0 12px;margin-top:8px;border-radius:50%;background:#697780}
 @media(max-width:740px){.partner-hero{padding:28px 22px}.partner-facts,.partner-grid{grid-template-columns:1fr}.partner-facts>div{padding:14px 18px}}
+
+/* Prevent long legal/contact text and wide tables from breaking narrow layouts. */
+.article{min-width:0;overflow-wrap:anywhere}
+.article table{display:block;max-width:100%;overflow-x:auto}
+.article img,.article video,.article iframe{max-width:100%}
+/* Keep category search controls inside narrow directory cards. */
+.category-card-search{grid-template-columns:minmax(0,1fr);min-width:0}
+.category-card-search input{min-width:0}
+.category-card-search button{width:100%}
