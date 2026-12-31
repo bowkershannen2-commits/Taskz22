@@ -164,6 +164,13 @@ jobs:
               await page.goto(BASE + '/en/guides/rice.html', { waitUntil: 'networkidle' });
               assert((await page.locator('main.article h1').innerText()).includes('Rice:'), 'English rice guide did not load');
 
+              await page.goto(BASE + '/guides/nfl-fanartikel-eagles-chiefs.html', { waitUntil: 'networkidle' });
+              const nflSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await nflSearch.fill('Anorak');
+              await page.waitForFunction(() => document.querySelector('.category-search-status')?.textContent.includes('Abschnitte'));
+              assert(await page.locator('main.article a[href*="nflshop.com"][href*="philadelphia-eagles"]').count() > 0, 'Anorak search did not expose the Eagles purchase link');
+              assert(await page.locator('main.article a[href*="nflshop.com"][href*="kansas-city-chiefs"]').count() > 0, 'Anorak search did not expose the Chiefs purchase link');
+
               await page.goto(BASE + '/shopping/', { waitUntil: 'networkidle' });
               const petCard = page.locator('article').filter({ has: page.locator('a[href*="haustierbedarf.html"]') }).first();
               const petForm = petCard.locator('form.category-card-search');
