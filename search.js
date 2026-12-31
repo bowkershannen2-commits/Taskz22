@@ -205,16 +205,16 @@ const update=async()=>{
   const pages=await loadIndex();
   if(current!==sequence)return;
   const ranked=pages.map(page=>{
-   const complete=query.every(terms=>terms.some(term=>hasMatch(page.body,term)));
-   if(!complete)return {...page,score:0};
-   const score=query.reduce((total,terms)=>{
+   const matched=query.filter(terms=>terms.some(term=>hasMatch(page.body,term)));
+   if(!matched.length)return {...page,score:0,coverage:0};
+   const score=matched.reduce((total,terms)=>{
     const inTitle=terms.some(term=>hasMatch(normalize(page.title),term));
     const inHeading=terms.some(term=>hasMatch(page.headings,term));
-    return total+(inTitle?8:0)+(inHeading?4:0)+1;
+    return total+(inTitle?8:0)+(inHeading?4:0)+2;
    },0);
-   return {...page,score};
+   return {...page,score,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
-   .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"de"));
+   .sort((a,b)=>b.coverage-a.coverage||b.score-a.score||a.title.localeCompare(b.title,"de"));
   status.textContent=ranked.length?ranked.length+" passende Treffer":"Keine passenden Treffer gefunden. Versuche einzelne Stichwörter oder eine andere Formulierung.";
   ranked.slice(0,20).forEach(page=>{
    const li=document.createElement("li");
