@@ -159,7 +159,19 @@ const hasMatch=(text,term)=>{
  if(needle.includes(" ")||needle.length<6)return false;
  return text.split(/\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
 };
-const results=document.createElement("ul");
+const searchForm=document.createElement("form");
+searchForm.className="site-search-form";
+searchForm.setAttribute("role","search");
+input.setAttribute("aria-label",document.documentElement.lang==="en"?"Search Taskz topics":"Taskz-Themen durchsuchen");
+input.placeholder=document.documentElement.lang==="en"?"Search a topic, question or goal …":"Thema, Frage oder Ziel eingeben …";
+section.insertBefore(searchForm,input);
+searchForm.append(input);
+const submit=document.createElement("button");
+submit.type="submit";
+submit.className="site-search-submit";
+submit.textContent=document.documentElement.lang==="en"?"Search":"Suchen";
+searchForm.append(submit);
+const results=document.createElement("div");
 results.className="site-search-results";
 results.setAttribute("aria-live","polite");
 status.after(results);
@@ -183,9 +195,11 @@ const loadIndex=()=>{
     const main=doc.querySelector("main");
     if(!main)return null;
     const title=(main.querySelector("h1")?.textContent||doc.title||url).trim();
-    const body=normalize((doc.title||"")+" "+title+" "+main.textContent);
+    const contentNodes=[...main.querySelectorAll("p,li,h2,h3")].filter(node=>!node.closest("nav,footer,aside,.site-search,.goal-planner,.partner-status-panel"));
+    const content=contentNodes.map(node=>node.textContent.trim()).filter(text=>text.length>24);
+    const body=normalize((doc.title||"")+" "+title+" "+content.join(" "));
     const headings=normalize([...main.querySelectorAll("h1,h2,h3")].map(node=>node.textContent).join(" "));
-    return {url,title,body,headings};
+    return {url,title,body,headings,content};
    }catch{return null;}
   }));
   return pages.filter(Boolean);
@@ -207,7 +221,8 @@ const update=async()=>{
  try{
   const pages=await loadIndex();
   if(current!==sequence)return;
-  const ranked=pages.map(page=>{
+  const excluded=/\/(impressum|datenschutz|legal-notice|privacy-notice|affiliate-disclosure|partnerstatus)(\.html)?$/i;
+  const ranked=pages.filter(page=>!excluded.test(new URL(page.url).pathname)).map(page=>{
    const matched=query.filter(terms=>terms.some(term=>hasMatch(page.body,term)));
    if(!matched.length)return {...page,score:0,coverage:0};
    const score=matched.reduce((total,terms)=>{
@@ -217,20 +232,34 @@ const update=async()=>{
    },0);
    return {...page,score,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
-   .sort((a,b)=>b.coverage-a.coverage||b.score-a.score||a.title.localeCompare(b.title,"de"));
-  status.textContent=ranked.length?ranked.length+" passende Treffer":"Keine passenden Treffer gefunden. Versuche einzelne Stichwörter oder eine andere Formulierung.";
-  ranked.slice(0,20).forEach(page=>{
-   const li=document.createElement("li");
+   .sort((a,b)=>b.score-a.score||b.coverage-a.coverage||a.title.localeCompare(b.title,"de"));
+  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant results":ranked.length+" passende Ergebnisse"):(document.documentElement.lang==="en"?"No relevant results. Try a shorter phrase or a different keyword.":"Keine passenden Ergebnisse. Versuche einen kürzeren Suchbegriff oder ein anderes Stichwort.");
+  ranked.slice(0,12).forEach((page,index)=>{
+   const card=document.createElement("article");
+   card.className="search-result-card";
+   card.setAttribute("role","listitem");
+   const meta=document.createElement("p");
+   meta.className="search-result-meta";
+   meta.textContent=page.url.includes("/guides/")?(document.documentElement.lang==="en"?"GUIDE":"RATGEBER"):(document.documentElement.lang==="en"?"TASKZ TOPIC":"TASKZ-THEMA");
    const link=document.createElement("a");
+   link.className="search-result-title";
    link.href=page.url;
    link.textContent=page.title;
-   li.append(link);
-   results.append(li);
+   const excerpt=document.createElement("p");
+   excerpt.className="search-result-excerpt";
+   const terms=query.flat();
+   const best=page.content.find(text=>terms.some(term=>hasMatch(normalize(text),term)))||page.content[0]||"";
+   excerpt.textContent=best.length>210?best.slice(0,207).trimEnd()+"…":best;
+   const action=document.createElement("span");
+   action.className="search-result-action";
+   action.textContent=document.documentElement.lang==="en"?"Open guide →":"Ratgeber öffnen →";
+   card.append(meta,link,excerpt,action);
+   results.append(card);
   });
  }catch(error){
   if(current===sequence)status.textContent="Suche momentan nicht verfügbar. Bitte erneut versuchen.";
  }
 };
 input.addEventListener("input",update);
-section.addEventListener("submit",event=>event.preventDefault());
+searchForm.addEventListener("submit",event=>{event.preventDefault();update();});
 })();
