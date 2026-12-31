@@ -270,3 +270,25 @@
 .pet-species-note{margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:760px){.pet-species-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.pet-species{padding:16px}.pet-species-card{grid-template-columns:1fr}.pet-species-card>img{height:190px;min-height:0;max-height:220px}}
+
+
+/* Pet supplier directory and priority brand partnership feature. */
+.pet-suppliers{margin:38px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--line);border-radius:16px;background:#fff}
+.pet-suppliers>h2{margin:0 0 10px;font-size:clamp(1.65rem,3.5vw,2.25rem)}
+.pet-supplier-feature{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(180px,.8fr);gap:22px;align-items:center;margin:20px 0 28px;padding:20px;border:1px solid var(--line);border-radius:14px;background:#f8faf8}
+.pet-supplier-feature h3{margin:0 0 10px;font-size:1.35rem}
+.pet-supplier-feature p{font-size:.92rem;line-height:1.55}
+.pet-supplier-visual img{display:block;width:100%;max-height:180px;object-fit:contain;border-radius:10px}
+.pet-supplier-links{display:flex;flex-wrap:wrap;gap:12px 18px}
+.pet-supplier-links a,.pet-supplier-grid a{font-size:.9rem;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.pet-supplier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:18px 0}
+.pet-supplier-grid article{padding:16px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.pet-supplier-grid h4{margin:0 0 6px;font-size:1.02rem}
+.pet-supplier-grid p{margin:0 0 9px;font-size:.88rem;line-height:1.5}
+.pet-supplier-grid a{display:inline-block;margin:2px 10px 3px 0}
+.pet-supplier-note{margin-top:20px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
+.partner-highlight{margin:28px 0;padding:22px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:#f8faf8}
+.partner-highlight h2{margin:0 0 10px}
+.partner-highlight li{margin:.4rem 0}
+.partner-highlight .partner-note{color:var(--muted);font-size:.9rem}
+@media(max-width:680px){.pet-supplier-feature{grid-template-columns:1fr}.pet-supplier-visual{order:-1}.pet-supplier-visual img{max-height:110px}.pet-supplier-grid{grid-template-columns:1fr}}
