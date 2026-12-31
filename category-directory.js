@@ -148,7 +148,7 @@ const hasMatch=(text,term)=>{
  const needle=normalize(term);
  if(!needle)return false;
  if(text.includes(needle))return true;
- if(needle.includes(" ")||needle.length<5)return false;
+ if(needle.includes(" ")||needle.length<6)return false;
  return text.split(/\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
 };
 const cache=new Map();
