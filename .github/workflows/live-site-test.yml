@@ -101,6 +101,11 @@ jobs:
                 const s = document.querySelector('.search-status');
                 return s && !/Suche läuft|Suchindex wird geladen/.test(s.textContent);
               }, null, { timeout: 30000 });
+              await homeSearch.fill('Besen');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Besen search returned no relevant guide');
+              assert(await page.locator('.site-search-results a[href*="guides/haushalt-wohnen.html"]').count() > 0, 'Besen search did not return the household cleaning guide');
+              assert.equal(await page.locator('.site-search-results a[href*="impressum.html"], .site-search-results a[href*="datenschutz.html"], .site-search-results a[href*="affiliate-disclosure.html"]').count(), 0, 'Besen search returned irrelevant legal/disclosure pages');
               await homeSearch.fill('laptop');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage laptop search did not return results');
