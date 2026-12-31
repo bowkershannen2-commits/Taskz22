@@ -199,9 +199,10 @@ document.querySelectorAll("form.category-card-search").forEach(form=>{
   try{
    const groups=await loadGuide(url);
    if(current!==sequence)return;
-   const matches=groups.filter(group=>query.every(terms=>terms.some(term=>hasMatch(group.text,term))));
+   const matches=groups.map(group=>({...group,score:query.filter(terms=>terms.some(term=>hasMatch(group.text,term))).length}))
+    .filter(group=>group.score>0).sort((a,b)=>b.score-a.score);
    if(matches.length){
-    status.textContent=matches.length+" Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
+    status.textContent=matches.length+" relevante Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
    }else{
     status.textContent="Keine Treffer in dieser Kategorie. Anderen Begriff versuchen.";
    }
