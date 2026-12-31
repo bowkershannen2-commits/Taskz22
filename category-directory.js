@@ -189,12 +189,17 @@ document.querySelectorAll("form.category-card-search").forEach(form=>{
  status.className="category-card-search-status";
  status.setAttribute("aria-live","polite");
  status.textContent="Suche innerhalb dieser Kategorie.";
- form.append(status);
+ const results=document.createElement("div");
+ results.className="category-card-search-results";
+ results.hidden=true;
+ form.append(status,results);
  const url=new URL(link.getAttribute("href"),window.location.href);
  let sequence=0;
  input.addEventListener("input",async()=>{
   const query=queryGroups(input.value);
   const current=++sequence;
+  results.replaceChildren();
+  results.hidden=true;
   if(!query.length){status.textContent="Suche innerhalb dieser Kategorie.";return;}
   status.textContent="Suche läuft …";
   try{
@@ -203,7 +208,17 @@ document.querySelectorAll("form.category-card-search").forEach(form=>{
    const matches=groups.map(group=>({...group,score:query.filter(terms=>terms.some(term=>hasMatch(group.text,term))).length}))
     .filter(group=>group.score>0).sort((a,b)=>b.score-a.score);
    if(matches.length){
-    status.textContent=matches.length+" relevante Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
+    status.textContent=matches.length+" relevante Treffer in dieser Kategorie:";
+    matches.slice(0,6).forEach(group=>{
+     const item=document.createElement("a");
+     item.className="category-card-search-result";
+     item.textContent=group.title;
+     const destination=new URL(url.href);
+     destination.searchParams.set("q",input.value.trim());
+     item.href=destination.href;
+     results.append(item);
+    });
+    results.hidden=false;
    }else{
     status.textContent="Keine Treffer in dieser Kategorie. Anderen Begriff versuchen.";
    }
