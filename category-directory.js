@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
+const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);\nconst aliases={nagel:["nagel","nagel","nails","nail","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws","claw"],nails:["nails","nail","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],nail:["nail","nails","nagel","nagel","drahtstift","drahtstifte","zimmermannsnagel","baunagel","stauchkopfnagel","breitkopfnagel","stiftnagel","fastener","krallen","claws"],fastener:["fastener","fasteners","befestigung","befestigungsmittel","nagel","nagel","nail","nails"]};
+const queryGroups=value=>tokens(value).map(term=>aliases[term]||[term]);
 const cache=new Map();
 const loadGuide=url=>{
  const key=url.href;
@@ -43,14 +44,14 @@ document.querySelectorAll("form.category-card-search").forEach(form=>{
  const url=new URL(link.getAttribute("href"),window.location.href);
  let sequence=0;
  input.addEventListener("input",async()=>{
-  const query=tokens(input.value);
+  const query=queryGroups(input.value);
   const current=++sequence;
   if(!query){status.textContent="Suche innerhalb dieser Kategorie.";return;}
   status.textContent="Suche läuft …";
   try{
    const groups=await loadGuide(url);
    if(current!==sequence)return;
-   const matches=groups.filter(group=>query.every(term=>group.text.includes(term)));
+   const matches=groups.filter(group=>query.every(terms=>terms.some(term=>group.text.includes(normalize(term)))));
    if(matches.length){
     status.textContent=matches.length+" Treffer: "+matches.slice(0,3).map(group=>group.title).join(" · ")+(matches.length>3?" …":"");
    }else{
