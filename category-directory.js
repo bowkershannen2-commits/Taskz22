@@ -3,6 +3,9 @@ const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD"
 const tokens=value=>normalize(value).split(/\s+/).filter(Boolean);
 const aliases={
 
+ kubel:["kubel","kuebel","kübel","bucket","buckets","pail","eimer","bottich","wanne","behalter","behälter","container","tub"],
+ behalter:["behalter","behälter","behaelter","bucket","buckets","pail","eimer","kubel","kübel","bottich","wanne","container","tub"],
+
  bucket:["bucket","buckets","pail","pails","eimer","eimer","kuebel","kübel","bottich","bottiche","wanne","wannen","behaelter","behälter","container","containers","tub","tubs","vat","vats","wasserbehaelter","wasserbehälter","eimerchen"],
  buckets:["buckets","bucket","pail","pails","eimer","kuebel","kübel","bottich","wanne","behaelter","behälter","container","tub","vat"],
  pail:["pail","pails","bucket","buckets","eimer","kuebel","kübel","bottich","wanne","behälter","container","tub"],
