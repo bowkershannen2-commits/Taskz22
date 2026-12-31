@@ -20,6 +20,23 @@ const aliases={
  bleistift:["bleistift","bleistifte","pencil","pencils","stift","stifte","graphitstift","drawing pencil"]
 };
 const queryGroups=value=>tokens(value).map(term=>aliases[term]||[term]);
+const editDistance=(a,b)=>{
+ if(Math.abs(a.length-b.length)>1)return 2;
+ let previous=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const current=[i];
+  for(let j=1;j<=b.length;j++)current[j]=Math.min(current[j-1]+1,previous[j]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+  previous=current;
+ }
+ return previous[b.length];
+};
+const hasMatch=(text,term)=>{
+ const needle=normalize(term);
+ if(!needle)return false;
+ if(text.includes(needle))return true;
+ if(needle.includes(" ")||needle.length<5)return false;
+ return text.split(/\\s+/).some(word=>Math.abs(word.length-needle.length)<=1&&editDistance(word,needle)<=1);
+};
 const results=document.createElement("ul");
 results.className="site-search-results";
 results.setAttribute("aria-live","polite");
@@ -67,7 +84,7 @@ const update=async()=>{
  try{
   const pages=await loadIndex();
   if(current!==sequence)return;
-  const ranked=pages.map(page=>({...page,score:query.reduce((score,terms)=>score+(terms.some(term=>page.body.includes(normalize(term)))?1:0),0)}))
+  const ranked=pages.map(page=>({...page,score:query.reduce((score,terms)=>score+(terms.some(term=>hasMatch(page.body,term))?1:0),0)}))
    .filter(page=>page.score===query.length)
    .sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title,"de"));
   status.textContent=ranked.length?ranked.length+" passende Treffer":"Keine passenden Treffer gefunden. Versuche einzelne Stichwörter oder eine andere Formulierung.";
