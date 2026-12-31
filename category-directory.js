@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ß/g,"ss").trim();
+const normalize=value=>String(value||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[\s-]+/g,"").trim();
 const cache=new Map();
 const loadGuide=url=>{
  const key=url.href;
