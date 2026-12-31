@@ -126,6 +126,7 @@ jobs:
               }, null, { timeout: 10000 });
               assert(/Treffer|Abschnitte/i.test(await page.locator('.category-search-status').innerText()), 'Apple search failed inside laptop guide');
               assert(await page.locator('main.article h2:visible').filter({ hasText: 'Apple' }).count(), 'Apple section was not shown in laptop guide');
+              await page.goto(BASE + '/', { waitUntil: 'networkidle' });
               await homeSearch.fill('Dogge');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Dogge search did not return results');
