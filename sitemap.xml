@@ -37,5 +37,7 @@
   <url><loc>https://taskz22.de/partnerstatus.html</loc></url>
   <url><loc>https://taskz22.de/shopping/index.html</loc></url>
   <url><loc>https://taskz22.de/prozess/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
-  <url><loc>https://taskz22.de/en/process/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>\n  <url><loc>https://taskz22.de/en/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>\n  <url><loc>https://taskz22.de/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>
+  <url><loc>https://taskz22.de/en/process/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/prozess/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/process/"/></url>
+  <url><loc>https://taskz22.de/en/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>
+  <url><loc>https://taskz22.de/partner/</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/partner/"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/partner/"/></url>
 </urlset>
