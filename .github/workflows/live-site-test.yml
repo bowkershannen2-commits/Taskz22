@@ -116,6 +116,10 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Horse Bits search did not return results');
               assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Homepage Horse Bits result did not link to pet guide');
+              await homeSearch.fill('How do I care for a horse bit?');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Natural-language horse bit search did not return results');
+              assert(await page.locator('.site-search-results a[href*="haustierbedarf.html"]').count() > 0, 'Natural-language horse bit result did not link to pet guide');
               await homeSearch.fill('Winter Garten');
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Winter Garten search did not return results');
