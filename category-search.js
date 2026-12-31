@@ -186,11 +186,12 @@ const run=()=>{
  const query=queryGroups(input.value);
  let count=0;
  groups.forEach(group=>{
-  const show=!query.length||query.every(terms=>terms.some(term=>hasMatch(group.text,term)));
+  const score=query.filter(terms=>terms.some(term=>hasMatch(group.text,term))).length;
+  const show=!query.length||score>0;
   group.nodes.forEach(node=>{node.hidden=!show;});
   if(show)count++;
  });
- status.textContent=query?(count?count+" passende Abschnitte":"Keine Treffer. Bitte anderen Begriff versuchen."):"Durchsuche nur diesen Ratgeber.";
+ status.textContent=query?(count?count+" relevante Abschnitte":"Keine Treffer. Bitte anderen Begriff versuchen."):"Durchsuche diesen Ratgeber.";
 };
 input.addEventListener("input",run);
 const query=new URLSearchParams(window.location.search).get("q");
