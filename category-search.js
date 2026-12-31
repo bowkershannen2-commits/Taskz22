@@ -19,7 +19,8 @@ box.append(label,input,status);
 const h1=main.querySelector("h1");
 if(h1)h1.after(box);else main.prepend(box);
 const norm=s=>String(s||"").toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^\p{L}\p{N}]+/gu," ").trim();
-const tokens=s=>norm(s).split(/\s+/).filter(Boolean);
+const stopWords=new Set("a an the and or but for to of in on at by with from as is are was were be been being do does did can could would should will what which who whom where when why how i me my mine we us our you your yours he she it they them their this that these those please want need looking find get make help show tell about into onto over under after before up down out not no der die das den dem des ein eine einer eines einem einen und oder aber fuer zu von im am auf bei mit als ist sind war waren sein haben hat ich mich mir mein meine wir uns unser du dich dir dein deine sie ihr ihre es was welche wer wen wo wann warum wie kann koennen moechte moechten brauche brauchen bitte suche suchst suchen finde finden zeig zeigen etwas alle jede jeder jeden".split(/\s+/));
+const tokens=s=>norm(s).split(/\s+/).filter(term=>term&&!stopWords.has(term));
 const aliases={
 
  horsebit:["horsebit","horsebits","horse bit","horse bits","equine bit","equine bits","bit for horse","bits for horses","pferdegebiss","pferdegebisse","gebiss","gebisse","trense","trensen","zaumzeug","snaffle","snaffle bit","snaffle bits","curb bit","curb bits","pelham","kimblewick","gag bit","double bridle","kandare","kandarengebiss","wassertrense","d-ring","eggbutt","loose ring","baucher"],
