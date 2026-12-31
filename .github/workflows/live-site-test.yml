@@ -117,6 +117,14 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage typo-tolerant MacBook search returned no results');
               assert(await page.locator('.site-search-results a[href*="guides/laptop.html"]').count() > 0, 'Misspelled MacBook search did not return the laptop guide');
+              await homeSearch.fill('Frogs');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Frogs search returned no results');
+              assert(await page.locator('.site-search-results a[href*="guides/haustierbedarf.html"]').count() > 0, 'Frogs search did not return the pet supplies guide');
+              await homeSearch.fill('Frosch');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Frosch search returned no results');
+              assert(await page.locator('.site-search-results a[href*="guides/haustierbedarf.html"]').count() > 0, 'Frosch search did not return the pet supplies guide');
               await page.goto(BASE + '/guides/laptop.html', { waitUntil: 'networkidle' });
               const laptopGuideSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
               await laptopGuideSearch.fill('Apple');
