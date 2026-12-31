@@ -129,8 +129,23 @@ jobs:
               await waitHomeSearch();
               assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Homepage Rice search did not return results');
               assert(await page.locator('a[href*="guides/reis.html"]').count() > 0, 'Rice search did not link to the German rice guide');
+              await homeSearch.fill('How do I cook rice?');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Natural-language rice cooking question returned no results');
+              assert(await page.locator('a[href*="guides/reis.html"]').count() > 0, 'Natural-language rice question did not link to the rice guide');
+              await homeSearch.fill('Where can I buy rice?');
+              await waitHomeSearch();
+              assert(/Treffer/i.test(await page.locator('.search-status').innerText()), 'Rice buying question returned no results');
+              assert(await page.locator('a[href*="guides/reis.html"]').count() > 0, 'Rice buying question did not link to the rice guide');
               await page.goto(BASE + '/guides/reis.html', { waitUntil: 'networkidle' });
-              await page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]').fill('Basmati');
+              const riceGuideSearch = page.locator('main.article input[aria-label="Suchbegriff in diesem Ratgeber"]');
+              await riceGuideSearch.fill('Wie koche ich Reis?');
+              await page.waitForFunction(() => {
+                const status = document.querySelector('.category-search-status');
+                return status && !status.textContent.includes('Suche läuft');
+              }, null, { timeout: 10000 });
+              assert(/Treffer/i.test(await page.locator('.category-search-status').innerText()), 'German rice cooking question failed in guide search');
+              await riceGuideSearch.fill('Basmati');
               await page.waitForFunction(() => document.querySelector('main.article')?.innerText.includes('Basmatireis'), null, { timeout: 10000 });
               assert((await page.locator('main.article').innerText()).includes('Basmatireis'), 'German rice guide is missing Basmati content');
               await page.goto(BASE + '/en/guides/rice.html', { waitUntil: 'networkidle' });
