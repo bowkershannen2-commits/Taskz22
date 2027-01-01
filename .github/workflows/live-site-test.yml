@@ -75,7 +75,7 @@ jobs:
                 await page.goto(raw, { waitUntil: 'networkidle', timeout: 30000 });
                 assert.equal(page.url().split('#')[0], raw.split('#')[0], 'Unexpected redirect: ' + raw);
                 assert((await page.title()).trim().length > 0, 'Missing page title: ' + raw);
-                const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => { const src = i.currentSrc || i.src; return !/^data:image\\/svg\\+xml(?:;|,)/i.test(src) && (!i.complete || i.naturalWidth === 0); }).map(i => i.currentSrc || i.src));
+                const broken = await page.locator('img').evaluateAll(imgs => imgs.filter(i => { const src = i.currentSrc || i.src; return !/^data:image\/svg\+xml(?:;|,)/i.test(src) && (!i.complete || i.naturalWidth === 0); }).map(i => i.currentSrc || i.src));
                 assert.equal(broken.length, 0, 'Broken images on ' + raw + ': ' + broken.join(', '));
                 const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
                 if (overflow) errors.push('Horizontal overflow at desktop: ' + raw);
