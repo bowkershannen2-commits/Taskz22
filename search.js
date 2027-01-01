@@ -263,8 +263,9 @@ const update=async()=>{
    const terms=query.flat();
    const best=page.content.find(text=>terms.some(term=>hasMatch(normalize(text),term)))||page.content[0]||"";
    excerpt.textContent=best.length>210?best.slice(0,207).trimEnd()+"…":best;
-   const action=document.createElement("span");
+   const action=document.createElement("a");
    action.className="search-result-action";
+   action.href=page.url;
    action.textContent=document.documentElement.lang==="en"?"Open guide →":"Ratgeber öffnen →";
    card.append(meta,link,excerpt,action);
    results.append(card);
