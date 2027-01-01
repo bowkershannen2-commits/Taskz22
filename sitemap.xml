@@ -38,4 +38,5 @@
   <url><loc>https://taskz22.de/en/guides/rice.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/reis.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/rice.html"/></url>
   <url><loc>https://taskz22.de/en/guides/home-household.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/haushalt-wohnen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/home-household.html"/></url>
   <url><loc>https://taskz22.de/en/guides/travel-bookings.html</loc><xhtml:link rel="alternate" hreflang="de" href="https://taskz22.de/guides/reisen-buchungen.html"/><xhtml:link rel="alternate" hreflang="en" href="https://taskz22.de/en/guides/travel-bookings.html"/></url>
+  <url><loc>https://taskz22.de/guides/laptop-vergleichsvorlage.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
