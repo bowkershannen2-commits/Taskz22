@@ -16,6 +16,8 @@ The category directory is at `shopping/index.html`. New buyer guides are in `gui
 - `partnerstatus.html` is the public status page. Research is not an approval or partnership.
 - `docs/affiliate-pipeline.csv` is the working merchant pipeline and commission ledger.
 - `affiliate-disclosure.html` describes the current affiliate status and disclosure approach.
+- `docs/affiliate-opportunities-2027-01-01.md` records current zero-cost German merchant opportunities and legal prerequisites.
+- `guides/laptop-vergleichsvorlage.html` is a free printable comparison worksheet linked from the laptop buyer guide.
 - Never add tracking links before the relevant programme approves the publisher and the link is tested.
 - Record clicks, qualified orders, cancellations, approved commission and paid commission separately.
 - No application, approval, active link, sale or commission should be claimed unless evidenced.
