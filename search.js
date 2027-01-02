@@ -204,7 +204,10 @@ const loadIndex=()=>{
     const content=contentNodes.map(node=>node.textContent.trim()).filter(text=>text.length>24);
     const body=normalize((doc.title||"")+" "+title+" "+content.join(" "));
     const headings=normalize([...main.querySelectorAll("h1,h2,h3")].map(node=>node.textContent).join(" "));
-    return {url,title,body,headings,content};
+    const imageNode=main.querySelector("img[src]");
+    const image=imageNode?new URL(imageNode.getAttribute("src"),url).href:(doc.querySelector('meta[property="og:image"]')?.content||"");
+    const priceText=(main.innerText||"").match(/(?:ab\s*)?\d{1,5}(?:[.,]\d{1,2})?\s?(?:€|EUR)/i)?.[0]||"";
+    return {url,title,body,headings,content,image,priceText};
    }catch{return null;}
   }));
   return pages.filter(Boolean);
@@ -213,7 +216,8 @@ const loadIndex=()=>{
 };
 let sequence=0;
 const update=async()=>{
- const query=queryGroups(input.value);
+ const queryText=input.value.trim();
+ const query=queryGroups(queryText);
  const current=++sequence;
  results.replaceChildren();
  if(!query.length){
@@ -222,7 +226,35 @@ const update=async()=>{
   return;
  }
  cards.forEach(card=>card.hidden=true);
- status.textContent="Suche läuft …";
+ const localIntent=/\\b(baumfaellung|baumfällung|problembaum|baumfaeller|baumfäller|baumpflege|baum schneiden|baum entfernen|baumstumpf|faellarbeiten|fällarbeiten|handwerker|notdienst|reparatur|elektriker|klempner|dachdecker|gartenbau|gartenpflege)\\b/i.test(normalize(queryText));
+ if(localIntent){
+  const panel=document.createElement("section");
+  panel.className="search-local-panel";
+  const heading=document.createElement("h3");
+  heading.textContent=document.documentElement.lang==="en"?"Local service search":"Lokale Dienstleister finden";
+  const copy=document.createElement("p");
+  copy.textContent=document.documentElement.lang==="en"?"This search needs current local business listings. Search nearby providers on the map, including photos, reviews, directions and contact details. Prices depend on the job and must be requested from the provider.":"Das ist eine Suche nach einem lokalen Dienstleister – keine Ratgeber-Suche. Öffne die Kartensuche für Anbieter in deiner Nähe mit Fotos, Bewertungen, Route und Kontaktdaten. Preise für Baumarbeiten hängen vom Auftrag ab und müssen angefragt werden.";
+  const placeLabel=document.createElement("label");
+  placeLabel.textContent=document.documentElement.lang==="en"?"Town or postcode (optional)":"Ort oder PLZ (optional)";
+  const place=document.createElement("input");
+  place.type="text";
+  place.className="search-local-place";
+  place.placeholder=document.documentElement.lang==="en"?"e.g. Sulzbach-Rosenberg":"z. B. Sulzbach-Rosenberg";
+  place.autocomplete="address-level2";
+  const action=document.createElement("a");
+  action.className="search-result-action search-local-action";
+  action.target="_blank";
+  action.rel="noopener noreferrer";
+  action.textContent=document.documentElement.lang==="en"?"Open nearby providers on map →":"Anbieter auf der Karte ansehen →";
+  const updateMapLink=()=>{const q=[queryText,place.value.trim()].filter(Boolean).join(" ");action.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);};
+  place.addEventListener("input",updateMapLink);
+  updateMapLink();
+  panel.append(heading,copy,placeLabel,place,action);
+  results.append(panel);
+  status.textContent=document.documentElement.lang==="en"?"Local service request – guide articles are not shown as providers.":"Lokale Dienstleister-Suche – Ratgeber werden nicht fälschlich als Anbieter angezeigt.";
+  return;
+ }
+ status.textContent=document.documentElement.lang==="en"?"Searching published guides …":"Durchsuche veröffentlichte Ratgeber …";
  try{
   const pages=await loadIndex();
   if(current!==sequence)return;
@@ -246,14 +278,23 @@ const update=async()=>{
    return {...page,score:score+phraseBonus+languageBonus,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
    .sort((a,b)=>b.coverage-a.coverage||b.score-a.score||a.title.localeCompare(b.title,"de"));
-  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant results":ranked.length+" passende Treffer"):(document.documentElement.lang==="en"?"No relevant results. Try a shorter phrase or a different keyword.":"Keine passenden Ergebnisse. Versuche einen kürzeren Suchbegriff oder ein anderes Stichwort.");
+  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" guide articles found":ranked.length+" Ratgeber gefunden"):(document.documentElement.lang==="en"?"No matching guide articles. Try another term or search for a local provider on a map.":"Keine passenden Ratgeber gefunden. Versuche einen anderen Begriff oder suche lokale Anbieter über eine Kartensuche.");
   ranked.slice(0,12).forEach((page,index)=>{
    const card=document.createElement("article");
    card.className="search-result-card";
    card.setAttribute("role","listitem");
+   if(page.image){
+    const image=document.createElement("img");
+    image.className="search-result-image";
+    image.src=page.image;
+    image.alt="";
+    image.loading="lazy";
+    image.decoding="async";
+    card.append(image);
+   }
    const meta=document.createElement("p");
    meta.className="search-result-meta";
-   meta.textContent=page.url.includes("/guides/")?(document.documentElement.lang==="en"?"GUIDE":"RATGEBER"):(document.documentElement.lang==="en"?"TASKZ TOPIC":"TASKZ-THEMA");
+   meta.textContent=page.url.includes("/guides/")?(document.documentElement.lang==="en"?"GUIDE ARTICLE":"RATGEBER"):(document.documentElement.lang==="en"?"TASKZ TOPIC":"TASKZ-THEMA");
    const link=document.createElement("a");
    link.className="search-result-title";
    link.href=page.url;
@@ -263,11 +304,14 @@ const update=async()=>{
    const terms=query.flat();
    const best=page.content.find(text=>terms.some(term=>hasMatch(normalize(text),term)))||page.content[0]||"";
    excerpt.textContent=best.length>210?best.slice(0,207).trimEnd()+"…":best;
+   const details=document.createElement("p");
+   details.className="search-result-details";
+   details.textContent=page.priceText?(document.documentElement.lang==="en"?"Price reference in article: ":"Preisangabe im Ratgeber: ")+page.priceText:(document.documentElement.lang==="en"?"No current product price stored":"Kein aktueller Produktpreis hinterlegt");
    const action=document.createElement("a");
    action.className="search-result-action";
    action.href=page.url;
    action.textContent=document.documentElement.lang==="en"?"Open guide →":"Ratgeber öffnen →";
-   card.append(meta,link,excerpt,action);
+   card.append(meta,link,excerpt,details,action);
    results.append(card);
   });
  }catch(error){
