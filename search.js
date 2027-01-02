@@ -226,34 +226,53 @@ const update=async()=>{
   return;
  }
  cards.forEach(card=>card.hidden=true);
- const localIntent=/\\b(baumfaellung|baumfällung|problembaum|baumfaeller|baumfäller|baumpflege|baum schneiden|baum entfernen|baumstumpf|faellarbeiten|fällarbeiten|handwerker|notdienst|reparatur|elektriker|klempner|dachdecker|gartenbau|gartenpflege)\\b/i.test(normalize(queryText));
- if(localIntent){
+ const normalizedQuery=normalize(queryText);
+ const localTerms=["baumfaellung","problembaum","baumfaeller","baumpflege","baum schneiden","baum entfernen","baumstumpf","faellarbeiten","handwerker","notdienst","reparatur","elektriker","klempner","sanitaer","dachdecker","gartenbau","gartenpflege","schluesseldienst","umzug","reinigung","heizung","installateur","tierarzt","zahnarzt","friseur","werkstatt","autowerkstatt","rohrreinigung","kanalreinigung","schimmelbeseitigung","kammerjaeger","kammerjäger","plumber","electrician","roofer","tree removal","tree surgeon","local service","near me","nearby","emergency plumber","locksmith"];
+ const localIntent=localTerms.some(term=>normalizedQuery.includes(normalize(term)));
+ const shoppingTerms=["kaufen","kauf","preis","preise","preisvergleich","vergleich","vergleichen","angebot","angebote","buy","buying","price","prices","shop","shopping","deal","deals","bestes produkt","best product","test","tests","review","reviews","bewertung","bewertungen","produkt"];
+ const shoppingIntent=shoppingTerms.some(term=>normalizedQuery.includes(normalize(term)))||/\\b(laptop|notebook|bohrmaschine|akkuschrauber|schlagschrauber|hammer|werkzeug|hundebett|hundefutter|katzenfutter|smartphone|handy|fernseher|tv|kopfhörer|kopfhoerer|drucker|staubsauger|waschmaschine|kühlschrank|kuehlschrank|fahrrad|e-bike|matratze|schuhe|jacke|rice cooker|reiskocher)\\b/i.test(normalizedQuery);
+ const addExternalSearchPanel=(kind)=>{
   const panel=document.createElement("section");
-  panel.className="search-local-panel";
+  panel.className="search-local-panel search-discovery-panel";
   const heading=document.createElement("h3");
-  heading.textContent=document.documentElement.lang==="en"?"Local service search":"Lokale Dienstleister finden";
   const copy=document.createElement("p");
-  copy.textContent=document.documentElement.lang==="en"?"This search needs current local business listings. Search nearby providers on the map, including photos, reviews, directions and contact details. Prices depend on the job and must be requested from the provider.":"Das ist eine Suche nach einem lokalen Dienstleister – keine Ratgeber-Suche. Öffne die Kartensuche für Anbieter in deiner Nähe mit Fotos, Bewertungen, Route und Kontaktdaten. Preise für Baumarbeiten hängen vom Auftrag ab und müssen angefragt werden.";
-  const placeLabel=document.createElement("label");
-  placeLabel.textContent=document.documentElement.lang==="en"?"Town or postcode (optional)":"Ort oder PLZ (optional)";
-  const place=document.createElement("input");
-  place.type="text";
-  place.className="search-local-place";
-  place.placeholder=document.documentElement.lang==="en"?"e.g. Sulzbach-Rosenberg":"z. B. Sulzbach-Rosenberg";
-  place.autocomplete="address-level2";
-  const action=document.createElement("a");
-  action.className="search-result-action search-local-action";
-  action.target="_blank";
-  action.rel="noopener noreferrer";
-  action.textContent=document.documentElement.lang==="en"?"Open nearby providers on map →":"Anbieter auf der Karte ansehen →";
-  const updateMapLink=()=>{const q=[queryText,place.value.trim()].filter(Boolean).join(" ");action.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);};
-  place.addEventListener("input",updateMapLink);
-  updateMapLink();
-  panel.append(heading,copy,placeLabel,place,action);
-  results.append(panel);
-  status.textContent=document.documentElement.lang==="en"?"Local service request – guide articles are not shown as providers.":"Lokale Dienstleister-Suche – Ratgeber werden nicht fälschlich als Anbieter angezeigt.";
+  const links=document.createElement("div");
+  links.className="search-discovery-links";
+  if(kind==="local"){
+   heading.textContent=document.documentElement.lang==="en"?"Find local providers":"Lokale Anbieter finden";
+   copy.textContent=document.documentElement.lang==="en"?"This is a local service search. Open current nearby listings with photos, reviews, directions and contact details. Service prices vary by job; request a written quote.":"Das ist eine Suche nach einem lokalen Dienstleister. Die Kartensuche zeigt aktuelle Anbieter mit Fotos, Bewertungen, Route und Kontaktdaten. Dienstleistungspreise hängen vom Auftrag ab – bitte schriftlichen Kostenvoranschlag anfragen.";
+   const placeLabel=document.createElement("label");
+   placeLabel.textContent=document.documentElement.lang==="en"?"Town or postcode (optional)":"Ort oder PLZ (optional)";
+   const place=document.createElement("input");
+   place.type="text";place.className="search-local-place";
+   place.placeholder=document.documentElement.lang==="en"?"Town or postcode":"Ort oder PLZ";
+   place.autocomplete="address-level2";
+   const action=document.createElement("a");
+   action.className="search-result-action search-local-action";
+   action.target="_blank";action.rel="noopener noreferrer";
+   action.textContent=document.documentElement.lang==="en"?"View nearby providers on map →":"Anbieter mit Fotos auf der Karte ansehen →";
+   const updateMapLink=()=>{const q=[queryText,place.value.trim()].filter(Boolean).join(" ");action.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q);};
+   place.addEventListener("input",updateMapLink);updateMapLink();
+   panel.append(heading,copy,placeLabel,place,action);
+  }else{
+   heading.textContent=document.documentElement.lang==="en"?"Compare current products and prices":"Produkte und aktuelle Preise vergleichen";
+   copy.textContent=document.documentElement.lang==="en"?"Taskz22 guide pages do not contain a live product catalogue. These comparison searches open current external listings; check seller, delivery, warranty and returns before buying.":"Taskz22 hat derzeit keinen Live-Produktkatalog. Diese Preisvergleichs-Suchen öffnen aktuelle externe Angebote. Bitte Händler, Versand, Garantie und Rückgabe vor dem Kauf prüfen.";
+   const destinations=[
+    ["Google Shopping","https://www.google.com/search?tbm=shop&q="],
+    ["Idealo","https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q="],
+    ["Google Bilder","https://www.google.com/search?tbm=isch&q="]
+   ];
+   destinations.forEach(([label,base])=>{const link=document.createElement("a");link.href=base+encodeURIComponent(queryText);link.target="_blank";link.rel="noopener noreferrer";link.textContent=label+" →";links.append(link);});
+   panel.append(heading,copy,links);
+  }
+  results.prepend(panel);
+ };
+ if(localIntent){
+  addExternalSearchPanel("local");
+  status.textContent=document.documentElement.lang==="en"?"Local provider search – no guide article is presented as a business.":"Lokale Anbietersuche – Ratgeber werden nicht als Betriebe ausgegeben.";
   return;
  }
+ if(shoppingIntent)addExternalSearchPanel("shopping");
  status.textContent=document.documentElement.lang==="en"?"Searching published guides …":"Durchsuche veröffentlichte Ratgeber …";
  try{
   const pages=await loadIndex();
@@ -278,7 +297,7 @@ const update=async()=>{
    return {...page,score:score+phraseBonus+languageBonus,coverage:matched.length/query.length};
   }).filter(page=>page.score>0)
    .sort((a,b)=>b.coverage-a.coverage||b.score-a.score||a.title.localeCompare(b.title,"de"));
-  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" guide articles found":ranked.length+" Ratgeber gefunden"):(document.documentElement.lang==="en"?"No matching guide articles. Try another term or search for a local provider on a map.":"Keine passenden Ratgeber gefunden. Versuche einen anderen Begriff oder suche lokale Anbieter über eine Kartensuche.");
+  status.textContent=ranked.length?(document.documentElement.lang==="en"?ranked.length+" relevant guide articles":ranked.length+" passende Ratgeber"):(document.documentElement.lang==="en"?"No matching Taskz22 articles. Use the external search options above for live products or local providers.":"Keine passenden Taskz22-Ratgeber. Nutze die externen Suchoptionen für aktuelle Produkte oder lokale Anbieter.");
   ranked.slice(0,12).forEach((page,index)=>{
    const card=document.createElement("article");
    card.className="search-result-card";
